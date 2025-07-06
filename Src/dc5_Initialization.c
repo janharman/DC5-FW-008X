@@ -173,7 +173,7 @@ void initSPI3(void)
 #ifdef DISPLAY_CTRL_3WIRE_SPI
 	SPI3->CFG1 = (2 << SPI_CFG1_MBR_Pos) + 0x00070008;	// 9 bits data word
 #else
-	SPI3->CFG1 = (2 << SPI_CFG1_MBR_Pos) + 0x00070007;	// 9 bits data word
+	SPI3->CFG1 = (2 << SPI_CFG1_MBR_Pos) + 0x00070007;	// 8 bits data word
 #endif
 	SPI3->CFG2 = SPI_CFG2_SSM | SPI_CFG2_MASTER | SPI_CFG2_COMM_0;
 	SPI3->CR2 = 0;
