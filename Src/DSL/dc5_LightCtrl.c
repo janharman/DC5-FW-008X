@@ -88,14 +88,22 @@ const sFadeC FadeConstLvl[FADE_TIME_LEVELS] = {
 		{128,	64},		// slowest
 };
 #define						RED_CHANNEL_AT_LOW_FREQUENCY
-const float FadeConstLvl20k[FADE_TIME_LEVELS] = {8.0, 16.0, 32.0, 64.0, 100.0, 180.0};
+// Red a Green jsou na stejnych Timerech, ale na low frequency 500Hz
+const sFadeC FadeConstLvl20k[FADE_TIME_LEVELS][4] = {
+		{{8, 8}, {8, 8}, {4, 1}, {4, 1}},
+		{{16, 16}, {16, 16}, {32, 8}, {32, 8}},
+		{{32, 32}, {32, 32}, {64, 16}, {64, 16}},
+		{{64, 64}, {64, 64}, {100, 32}, {100, 32}},
+		{{100, 100}, {100, 100}, {660, 26}, {660, 26}},
+		{{180, 180}, {180, 180}, {620, 50}, {620, 50}}
+};
 #ifdef	RED_CHANNEL_AT_LOW_FREQUENCY
 #define NUMBER_OF_50us_FRAMES_FOR_LOW_FREQ_RED_CTRL			50
-const int RGBW_minimum_visible_light_20k[NUM_OF_DIMMERS] = {155, 155, 145, 80};
+const int RGBW_minimum_visible_light_20k[NUM_OF_DIMMERS] = {165, 165, 0, 40};
 const int MaximumPeriodValue20kHz[4] = {
 		PWM_MAXIMUM_PERIOD_VALUE_20kHz,
 		PWM_MAXIMUM_PERIOD_VALUE_20kHz,
-		PWM_MAXIMUM_PERIOD_VALUE_20kHz,
+		PWM_MAXIMUM_PERIOD_VALUE_20kHz * NUMBER_OF_50us_FRAMES_FOR_LOW_FREQ_RED_CTRL,
 		PWM_MAXIMUM_PERIOD_VALUE_20kHz * NUMBER_OF_50us_FRAMES_FOR_LOW_FREQ_RED_CTRL		// RED je na 500 Hz
 };
 #else
@@ -110,6 +118,8 @@ const int MaximumPeriodValue20kHz[4] = {
 
 unsigned int				RedOutPhaseAt500Hz;
 int							RedOutValueFragment;
+unsigned int				GrnOutPhaseAt500Hz;
+int							GrnOutValueFragment;
 
 void TIM3_IRQHandler(void)
 {
@@ -183,15 +193,13 @@ void TIM3_IRQHandler(void)
 	}
 	else // UnitSettings.Output20kHz
 	{
-			int max_ch = 4;
-#ifdef RED_CHANNEL_AT_LOW_FREQUENCY
-			max_ch = 3;
-#endif
+//			int max_ch = 4;
+//#ifdef RED_CHANNEL_AT_LOW_FREQUENCY
+//			max_ch = 2;					// jen C a W
+//#endif
 			int * o20k = DimOut20k;
-			for (int i=0; i<max_ch; i++)
-			{
-				**ccr++ = *o20k++;
-			}
+			**ccr++ = *o20k++;
+			**ccr++ = *o20k++;
 
 #ifdef RED_CHANNEL_AT_LOW_FREQUENCY
 			// special process for RED (from version F4012)
@@ -207,6 +215,21 @@ void TIM3_IRQHandler(void)
 			**ccr = out;
 			RedOutValueFragment -= PWM_MAXIMUM_PERIOD_VALUE_20kHz;
 			RedOutPhaseAt500Hz--;
+			o20k++;
+			ccr++;
+
+			// Green
+			if (!GrnOutPhaseAt500Hz)
+			{
+				GrnOutValueFragment = *o20k; 	// musi se nasobit uz predtim
+				GrnOutPhaseAt500Hz = NUMBER_OF_50us_FRAMES_FOR_LOW_FREQ_RED_CTRL;
+			}
+			if (GrnOutValueFragment >= PWM_MAXIMUM_PERIOD_VALUE_20kHz) out = PWM_MAXIMUM_PERIOD_VALUE_20kHz;
+			else if (GrnOutValueFragment > 0) out = GrnOutValueFragment;
+			else out = 0;
+			**ccr = out;
+			GrnOutValueFragment -= PWM_MAXIMUM_PERIOD_VALUE_20kHz;
+			GrnOutPhaseAt500Hz--;
 #endif
 	}
 }
@@ -219,7 +242,7 @@ void Process_OutputFor20kHz(void)
 	const int * minimum = RGBW_minimum_visible_light_20k;
 	float x;
 	float dif;
-	float fadeconst = FadeConstLvl20k[UnitSettings.FadeTimeLvl];
+	const sFadeC * fadeconst = FadeConstLvl20k[UnitSettings.FadeTimeLvl];
 	const int * maxp = MaximumPeriodValue20kHz;
 	for (int i=0; i<4; i++)
 	{
@@ -230,7 +253,15 @@ void Process_OutputFor20kHz(void)
 //			x += *minimum;
 		}
 		dif = x - *poi;
-		*poi += dif / fadeconst;
+		if (dif > 0)		// pridavani
+		{
+			*poi += dif / fadeconst->U;
+		}
+		else				// ubirani
+		{
+			*poi += dif / fadeconst->D;
+		}
+		fadeconst++;
 		if (*poi > 0.1)	*o20k = *poi + *minimum;
 		else *o20k = *poi;
 		o20k++;
