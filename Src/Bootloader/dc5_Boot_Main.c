@@ -17,6 +17,9 @@
 #include "dc5_RdmDef.h"
 
 unsigned int	CountCrc;
+unsigned int	GreenFlash;
+unsigned int	RedFlash;
+unsigned int	DisplayRefreshCtc;
 
 __attribute__((section(".flash_BootFix"))) void BL_Reset_Handler(void)
 
@@ -27,6 +30,7 @@ __attribute__((section(".flash_BootFix"))) void BL_Reset_Handler(void)
 void BL_Reset_Handler_Main(void)
 {
 	bl_SystemInit();
+	bl_initPins();
 	unsigned int * gotoblcode = FlashWrBuf;
 	unsigned int c = GO_TO_BOOTLOADER_CODE;
 	int gotobl = 1;
@@ -78,9 +82,15 @@ void BL_Reset_Handler_Main(void)
 	bl_InitializationRDM();
 	bl_initializationUartXLR();
 	bl_DisplayInit();
+	bl_initPwmTimer();
 
 //	if (gotobl)	// go to bootloader from normal fw. Response with DC4_PID_GET__HW_FW_INFO
 //		bl_ForceResponseHwFwInfo();
+
+	GreenFlash = 1;
+	RedFlash = 1;
+	DisplayRefreshCtc = 1;
+	blFlashingInProgressCtc = 0;
 
 	while (1)
 	{
@@ -95,7 +105,21 @@ void BL_Reset_Handler_Main(void)
 				blRdmTxFramePrepared = 0;
 			}
 		}
-		if (TIM7->SR & TIM_SR_UIF) bl_DisplayRefresh();
+
+		if (TIM7->SR & TIM_SR_UIF)
+			bl_DisplayRefresh();
+
+		if (blFlashingInProgressCtc)
+		{
+			blFlashingInProgressCtc--;
+			TIM3->CCR1 = 0;			// strida chan1
+			TIM3->CCR2 = 3;			// strida chan2
+		}
+		else
+		{
+			TIM3->CCR1 = 3;			// strida chan1
+			TIM3->CCR2 = 0;			// strida chan2
+		}
 		blCircularCounter++;
 	}
 

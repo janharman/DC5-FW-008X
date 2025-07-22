@@ -18,6 +18,7 @@ int								blFlashFrameActual;
 unsigned int					blFlashSectorActual;
 unsigned int					blFlashSectorsTotal;
 unsigned int					blCircularCounter;
+unsigned int					blFlashingInProgressCtc;
 
 __attribute__((section(".flash_BootVer"))) const tBootLdrVersion BootLdrVer = {
 	/* Version			*/	DC5_BOOTLOADER_VERSION,

@@ -90,11 +90,11 @@ const sFadeC FadeConstLvl[FADE_TIME_LEVELS] = {
 #define						RED_CHANNEL_AT_LOW_FREQUENCY
 // Red a Green jsou na stejnych Timerech, ale na low frequency 500Hz
 const sFadeC FadeConstLvl20k[FADE_TIME_LEVELS][4] = {
-		{{8, 8}, {8, 8}, {4, 1}, {4, 1}},
-		{{16, 16}, {16, 16}, {32, 8}, {32, 8}},
-		{{32, 32}, {32, 32}, {64, 16}, {64, 16}},
-		{{64, 64}, {64, 64}, {100, 32}, {100, 32}},
-		{{100, 100}, {100, 100}, {660, 26}, {660, 26}},
+		{{8, 8}, {8, 8}, {5, 1}, {5, 1}},
+		{{16, 16}, {16, 16}, {26, 8}, {26, 8}},
+		{{32, 32}, {32, 32}, {55, 16}, {55, 16}},
+		{{64, 64}, {64, 64}, {80, 32}, {80, 32}},
+		{{100, 100}, {100, 100}, {600, 26}, {600, 26}},
 		{{180, 180}, {180, 180}, {620, 50}, {620, 50}}
 };
 #ifdef	RED_CHANNEL_AT_LOW_FREQUENCY
@@ -662,7 +662,7 @@ void Light_Control_Initialization(void)
 	PowerDownWats = 0;
 	LastCalculationForCCT = -1;
 	if (UnitSettings.FadeTimeLvl >= FADE_TIME_LEVELS) UnitSettings.FadeTimeLvl = 4;
-	OutputAt20kHz = UnitSettings.Output20kHz;
+	SetupTimerForPwm();
 	for (int i=0; i<4; i++)
 		PwmIntOut20k[i] = 0;
 	RedOutPhaseAt500Hz = 0;

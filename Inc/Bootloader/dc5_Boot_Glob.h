@@ -8,10 +8,10 @@
 #ifndef BOOTLOADER_DC5_BOOT_GLOB_H_
 #define BOOTLOADER_DC5_BOOT_GLOB_H_
 
-#define	DC5_BOOTLOADER_VERSION		0x000B0006
-#define DC5_BOOTLOADER_DATE			0x00250702
-#define DC5_BOOTLOADER_VER_TXT		"B0006"
-#define DC5_BOOTLOADER_DATE_TXT		"250702"
+#define	DC5_BOOTLOADER_VERSION		0x000B0007
+#define DC5_BOOTLOADER_DATE			0x00250721
+#define DC5_BOOTLOADER_VER_TXT		"B0007"
+#define DC5_BOOTLOADER_DATE_TXT		"250721"
 #define DC5_BOOTLOADER_ID_VER		0x80000000		// Identifikuje ze odpovida bootloader
 
 #define BOOT_RX_BUFFER_SIZE			520
@@ -39,6 +39,7 @@ extern int							blFlashFrameActual;
 extern unsigned int					blFlashSectorActual;
 extern unsigned int					blFlashSectorsTotal;
 extern unsigned int					blCircularCounter;
+extern unsigned int					blFlashingInProgressCtc;
 
 typedef struct
 {

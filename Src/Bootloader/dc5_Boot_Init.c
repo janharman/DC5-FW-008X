@@ -107,6 +107,7 @@ void bl_initPins(void)
 // portA
 //-------------------------------------------------------------------------------------
 	RCC->AHB2ENR |= RCC_AHB2ENR_GPIOAEN;
+	GPIOA->ODR = 0xC0;
 	GPIOA->MODER =
 					//GPIO_MODER_MODE0_1 |	// Input Mode - FAN TACHO
 					GPIO_MODER_MODE1_0 |	// Output Mode = PWM_OUT_FAN -> switch Off
@@ -114,8 +115,8 @@ void bl_initPins(void)
 					GPIO_MODER_MODE3 |		// Analog mode - ADC1_IN15 - Power Supervisor
 					//GPIO_MODER_MODE4 |	// N/A
 					GPIO_MODER_MODE5 |		// Analog mode - ADC1_IN19 - Temperature
-					GPIO_MODER_MODE6_1 |	// Alternate Fnc - TIM3_CH1 = PWM_OUT_DIM4
-					GPIO_MODER_MODE7_1 |	// Alternate Fnc - TIM3_CH2 = PWM_OUT_DIM3
+					GPIO_MODER_MODE6_0 |	// OUTPUT in bootloader -> Alternate Fnc - TIM3_CH1 = PWM_OUT_DIM4	RED
+					GPIO_MODER_MODE7_0 |	// OUTPUT in bootloader -> Alternate Fnc - TIM3_CH2 = PWM_OUT_DIM3	GREEN
 					GPIO_MODER_MODE8_0 |	// Output mode - 			= DMX DIR
 					GPIO_MODER_MODE9_1 |	// Alternate Fnc - USART1_TX= DMX TXD
 					GPIO_MODER_MODE10_1 |	// Alternate Fnc - USART1_RX= DMX RXD
@@ -146,8 +147,9 @@ void bl_initPins(void)
 //-------------------------------------------------------------------------------------
 	RCC->AHB2ENR |= RCC_AHB2ENR_GPIOBEN;
 
-	GPIOB->MODER = 	GPIO_MODER_MODE0_1 |	// Alternate Fnc - TIM3_CH3 = PWM_OUT_DIM2
-					GPIO_MODER_MODE1_1 |	// Alternate Fnc - TIM3_CH4 = PWM_OUT_DIM1
+	GPIOB->ODR = 0xA3;
+	GPIOB->MODER = 	GPIO_MODER_MODE0_0 |	// OUTPUT in bootloader -> Alternate Fnc - TIM3_CH3 = PWM_OUT_DIM2	WARM
+					GPIO_MODER_MODE1_0 |	// OUTPUT in bootloader -> Alternate Fnc - TIM3_CH4 = PWM_OUT_DIM1	COOL
 					GPIO_MODER_MODE2_1 |	// Alternate Fnc - TIM2_CH1 = PWM_OUT_DIM5
 					//GPIO_MODER_MODE3 |	// Input mode - BUTTON ENT
 					GPIO_MODER_MODE4_1 |	// Alternate Fnc - USART2_TX = MODULE RXD
@@ -177,7 +179,6 @@ void bl_initPins(void)
 	GPIOB->AFR[1] = (5<<20) |				// PB13 = SPI2_SCK
 					(5<<24) |				// PB14 = SPI2_MISO
 					(5<<28);				// PB15 = SPI2_MOSI
-	GPIOB->ODR = 0xA0;
 //-------------------------------------------------------------------------------------
 // portC
 //-------------------------------------------------------------------------------------
@@ -231,6 +232,52 @@ void bl_initSPI3(void)
 	SPI3->IFCR = SPI_IFCR_TXTFC | SPI_IFCR_EOTC;
 	SPI3->CR1 |= SPI_CR1_CSTART;
 //	NVIC->ISER[1] |= (1<<(SPI3_IRQn-32));				// Enable INTERRUPT in NVIC
+}
+
+void bl_initPwmTimer(void)
+{
+	// fclk = 250 MHz
+
+	RCC->APB1LENR |= RCC_APB1LENR_TIM3EN;				// povoleni hodin timeru 2
+	TIM3->CCR1 = 2;			// strida chan1
+	TIM3->CCR2 = 2;			// strida chan2
+	TIM3->CCR3 = 10;			// strida chan3
+	TIM3->CCR4 = 10;			// strida chan4
+
+	TIM3->PSC = 6400;		 	// Set prescaler to PWM frequency 10000 Hz
+	TIM3->ARR = 10000;			// perioda 1 sekunda
+	TIM3->CCMR1 = 0x6868;		// mod PWM
+	TIM3->CCMR2 = 0x6868;		// mod PWM
+
+	TIM3->CCER =	TIM_CCER_CC4E |		// OUTPUT ENABLE
+					TIM_CCER_CC4P |		// POLARITY ACTIVE LOW
+					TIM_CCER_CC3E |
+					TIM_CCER_CC3P |
+					TIM_CCER_CC2E |
+					TIM_CCER_CC2P |
+					TIM_CCER_CC1E |
+					TIM_CCER_CC1P;
+
+	TIM3->CR1 = TIM_CR1_CEN + TIM_CR1_ARPE;			// start timer
+
+	GPIOA->MODER =
+					//GPIO_MODER_MODE0_1 |	// Input Mode - FAN TACHO
+					GPIO_MODER_MODE1_0 |	// Output Mode = PWM_OUT_FAN -> switch Off
+					GPIO_MODER_MODE2_0 |	// Output Mode - LED DMX
+					GPIO_MODER_MODE3 |		// Analog mode - ADC1_IN15 - Power Supervisor
+					//GPIO_MODER_MODE4 |	// N/A
+					GPIO_MODER_MODE5 |		// Analog mode - ADC1_IN19 - Temperature
+					GPIO_MODER_MODE6_1 |	// Alternate Fnc - TIM3_CH1 = PWM_OUT_DIM4	RED
+					GPIO_MODER_MODE7_1 |	// Alternate Fnc - TIM3_CH2 = PWM_OUT_DIM3	GREEN
+					GPIO_MODER_MODE8_0 |	// Output mode - 			= DMX DIR
+					GPIO_MODER_MODE9_1 |	// Alternate Fnc - USART1_TX= DMX TXD
+					GPIO_MODER_MODE10_1 |	// Alternate Fnc - USART1_RX= DMX RXD
+					//GPIO_MODER_MODE11 |	// Input mode - BUTTON DN
+					//GPIO_MODER_MODE12 |	// Input mode - BUTTON UP
+					GPIO_MODER_MODE13_1 |	// Alternate Fnc - SWD IO
+					GPIO_MODER_MODE14_1 |	// Alternate Fnc - SWD CLK
+					GPIO_MODER_MODE15_1 |	// Alternate Fnc - USART2_RX = MODULE TXD
+					0;
 }
 
 void bl_initVariables(void)

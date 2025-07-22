@@ -171,6 +171,7 @@ void _bl_Form_RMD_SET_Command(TRMD_Packet * rdm, int packet_size)
 			RDM_Packet.DataI[0] = 0;
 			if (rdm->ParameterDataLength == 228)
 				_bl_Check_FW_Data_and_write(&rdm->Data[0]);
+			blFlashingInProgressCtc = 120000;
 			break;
 	default: RDM_Packet.CommandClass = 0;
 	}
