@@ -22,7 +22,6 @@ unsigned int	RedFlash;
 unsigned int	DisplayRefreshCtc;
 
 __attribute__((section(".flash_BootFix"))) void BL_Reset_Handler(void)
-
 {
 	__asm("b BL_Reset_Handler_Main");
 }
