@@ -101,7 +101,7 @@ const TUnitSettings				FLASH_UnitSettings =
 	7,								// Dimmer Patch
 	0,								// Worklight Enabled
 	{2, 0, 0, 0, 0},				// Worklight Level [6]
-	1,								// WifiEna
+	0,								// WifiEna
 	0,								// Hold Last
 	0,								// WifiToXLR
 	0,								// ManualMode

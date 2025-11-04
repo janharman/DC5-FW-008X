@@ -10,7 +10,7 @@
 #include "dc5_OLED_286446p.h"
 #include "dc5_Globals.h"
 #include "dc5_DisplayConst.h"
-//#include "dc5_RdmDef.h"
+#include "dc5_RdmDef.h"
 /* GLOBAL VARIABLES */
 unsigned int DispTimeoutCounter;			// display is changed after Timeout elapses
 
@@ -234,9 +234,9 @@ void Show_DisplayItem_OnScreen(const TDisplayItemStruct * it)
 		c[0] = '.';
 		Show_Normal_String(c, it->y, it->x+30, 1);
 		Show_Normal_String(c, it->y, it->x+66, 1);
-		refval = 0; //																		THIS_DEVICE_MANUFACTURER_UID;
+		refval = THIS_DEVICE_MANUFACTURER_UID;
 		Show_HEX_Number((unsigned char*)&refval, it->x, it->y, 4);
-		*(unsigned int *)&c = 0; //                                                              RDM_DEVICE_MODEL_ID;
+		*(unsigned int *)&c = RDM_DEVICE_MODEL_ID;
 		Show_HEX_Number((const unsigned char *)c, it->x+36, it->y, 4);
 		pc = it->ItemPointer;
 		Show_HEX_Number(&pc[0], it->x+72, it->y, 4);
