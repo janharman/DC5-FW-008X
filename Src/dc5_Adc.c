@@ -160,13 +160,12 @@ void ADC_Job(void)
 
 void initAdc(void)
 {
-	int i;
 	RCC->AHB2ENR |= RCC_AHB2ENR_ADCEN; 	// turn on ADC clock
 
 	// ----> ACD1
 	ADC1->CR = 0;						// Reset ADC voltage regulator
 	ADC1->CR = ADC_CR_ADVREGEN;			// START ADC voltage regulator
-	for (i=0;i<100;i++){};
+	for (int i=0;i<100;i++){};
 
 	ADC1->CR |= ADC_CR_ADCAL; 			// start ADC calibration cycle
 	while (ADC1->CR & ADC_CR_ADCAL){};	// wait for calibration to complete

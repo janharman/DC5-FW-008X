@@ -247,7 +247,7 @@ void USART1_IRQHandler(void)
 			else
 			{
 					DmxXLR_RecStatus = DS_BREAK_IS_AWAITING;
-					DMX_XLR_RecBuffer[0] = 0xFf;						// discard whole frame
+					DMX_XLR_RecBuffer[0] = 0xFF;						// discard whole frame
 			}
 	}
 	else
@@ -266,6 +266,7 @@ void USART1_IRQHandler(void)
 								Process_DMX_XLR_Data = 1;
 							}
 #endif
+
 #ifdef COMPILATION_FOR__DSL
 						if (DmxXLR_ReceivedChrCnt >= (UnitSettings.DmxAddress + 3))	// 3 channel mode + start code
 							if (!DmxXLR_PrevRecStartCode && !DMX_XLR_RecBuffer[0])
@@ -284,6 +285,7 @@ void USART1_IRQHandler(void)
 								Process_DMX_XLR_Data = 1;
 							}
 #endif
+
 #ifdef COMPILATION_FOR__DLL
 						if (DmxXLR_ReceivedChrCnt >= (UnitSettings.DmxAddress + 5))	// 3 channel mode + start code
 							if (!DmxXLR_PrevRecStartCode && !DMX_XLR_RecBuffer[0])
@@ -294,6 +296,16 @@ void USART1_IRQHandler(void)
 								Process_DMX_XLR_Data = 1;
 							}
 #endif
+
+#ifdef COMPILATION_FOR__SPL
+						if (DmxXLR_ReceivedChrCnt >= (UnitSettings.DmxAddress + 4))	// 4 channel mode + start code
+							if (!DmxXLR_PrevRecStartCode && !DMX_XLR_RecBuffer[0])
+							{
+								*(unsigned int *)DmxXLR_Data = *(unsigned int *)&DMX_XLR_RecBuffer[UnitSettings.DmxAddress];
+								Process_DMX_XLR_Data = 1;
+							}
+#endif
+
 					}
 					DmxXLR_LastReceivedChans = DmxXLR_ReceivedChrCnt;
 					DmxXLR_PrevRecStartCode = DMX_XLR_RecBuffer[0];

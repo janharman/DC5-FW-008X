@@ -726,7 +726,7 @@ void Show_Pattern(const char patIdx, unsigned char pg, unsigned char pgs, unsign
 #ifdef DISPLAY_CONTROLLER_SSD1306
 void Show_Pattern(const char patIdx, unsigned char pg, unsigned char pgs, unsigned char col, unsigned char cols)
 {
-	char const * str = Logo_ArtLighting; col = 55; cols = 73;
+	char const * str = Logo_MainScreen;
 	unsigned int len = pgs*cols;
 	Set_Vertical_AdrMod(col, col+cols-1, pg, pg+pgs-1);
 	while(len--)
@@ -932,6 +932,8 @@ void Draw_Chromacity_Bar(unsigned int level, unsigned char pg, unsigned char col
 	unsigned int d, i;
 	unsigned int msk = 0x81;
 	unsigned int pos;
+	int on = level & 0x10000;
+	level &= 0xFFFF;
 	if (typ) pos = level * w / 255;
 	else pos = level * (w-2) / 255;
 
@@ -945,14 +947,19 @@ void Draw_Chromacity_Bar(unsigned int level, unsigned char pg, unsigned char col
 	for (i=0;i<w;i++)
 	{
 		d = 0;
-		if (!typ) // only point
+		switch (typ)
 		{
+		case 0:	// point
 			if (i == pos) d = 0x3c;
 			if (i == (pos+1)) d = 0x3c;
-		}
-		else	// bar
-		{
+			break;
+		case 1: // thick bar
 			if (i < pos) d = 0x3c;
+			break;
+		case 2: // thin bar
+			if (i < pos) d = 0x20;
+			if (on) d |= 0x0c;
+			break;
 		}
 		Write_Data(d | msk);
 		msk ^= 0x81;

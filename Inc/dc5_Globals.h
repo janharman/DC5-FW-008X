@@ -8,11 +8,11 @@
 #ifndef INC_DC5_GLOBALS_H_
 #define INC_DC5_GLOBALS_H_
 
-#define FIRMWARE_VERSION_HEX			0x5021
-#define FIRMWARE_VERSION				"5021"
+#define FIRMWARE_VERSION_HEX			0x5022
+#define FIRMWARE_VERSION				"5022"
 #define APPLICATION_FW_VERSION			"F"FIRMWARE_VERSION
-#define FIRMWARE_DATE					0x00251104
-#define FIRMWARE_DATE_TXT				"251104"
+#define FIRMWARE_DATE					0x00251203
+#define FIRMWARE_DATE_TXT				"251203"
 										// SERIAL NUMBER IS IN dc5_RdmDef.h
 
 #define HARDWARE_ID_DC5					0x0DC50000
@@ -21,17 +21,18 @@
 //#define HARDWARE_VERSION_H01A			// OLED Display SSD1306
 //#define HARDWARE_VERSION_H01B			// OLED Display SH1106
 #define HARDWARE_VERSION_H01C			// OLED Display SSD1306 s predelanym HW pin BS0 na GND
+//#define HARDWARE_VERSION_H02A			// OLED Display SSD1306
 
-#ifdef  HARDWARE_VERSION_H00A
-#define DISPLAY_CTRL_3WIRE_SPI
-#define DC5_HW_VERSION					"H500A"
-#define DC5_HW_VERSION_HEX				0x500A
+#ifdef  HARDWARE_VERSION_H02A
+#define DISPLAY_CTRL_4WIRE_SPI
+#define DC5_HW_VERSION					"H502A"
+#define DC5_HW_VERSION_HEX				0x502A
 #define DISPLAY_CONTROLLER_SSD1306
 #endif
-#ifdef  HARDWARE_VERSION_H01A
-#define DISPLAY_CTRL_3WIRE_SPI
-#define DC5_HW_VERSION					"H501A"
-#define DC5_HW_VERSION_HEX				0x501A
+#ifdef  HARDWARE_VERSION_H01C
+#define DISPLAY_CTRL_4WIRE_SPI
+#define DC5_HW_VERSION					"H501C"
+#define DC5_HW_VERSION_HEX				0x501C
 #define DISPLAY_CONTROLLER_SSD1306
 #endif
 #ifdef  HARDWARE_VERSION_H01B
@@ -40,22 +41,31 @@
 #define DC5_HW_VERSION_HEX				0x501B
 #define DISPLAY_CONTROLLER_SH1106
 #endif
-#ifdef  HARDWARE_VERSION_H01C
-#define DISPLAY_CTRL_4WIRE_SPI
-#define DC5_HW_VERSION					"H501C"
-#define DC5_HW_VERSION_HEX				0x501C
+#ifdef  HARDWARE_VERSION_H01A
+#define DISPLAY_CTRL_3WIRE_SPI
+#define DC5_HW_VERSION					"H501A"
+#define DC5_HW_VERSION_HEX				0x501A
+#define DISPLAY_CONTROLLER_SSD1306
+#endif
+#ifdef  HARDWARE_VERSION_H00A
+#define DISPLAY_CTRL_3WIRE_SPI
+#define DC5_HW_VERSION					"H500A"
+#define DC5_HW_VERSION_HEX				0x500A
 #define DISPLAY_CONTROLLER_SSD1306
 #endif
 
 // ************ Common defines for all compilations *************
 #define MANUF_SPEC_PID_FAN_MENU			0
-//#define FAN_MENU_IS_INCLUDED
+#define FAN_MENU_IS_INCLUDED
 #ifdef FAN_MENU_IS_INCLUDED
 #undef MANUF_SPEC_PID_FAN_MENU
 #define MANUF_SPEC_PID_FAN_MENU			1
 #endif
 // --------------------------------------------------------------
 
+#ifdef COMPILATION_FOR__SPL
+#include "dc5_SPL_Globals.h"
+#endif
 #ifdef COMPILATION_FOR__DWL
 #include "dc4_DWL_Globals.h"
 #endif
@@ -143,7 +153,9 @@ extern unsigned int		SavingToFlashActive;
 #define ICON_WIFI_XLR_NA	18
 #define ICON_WIFI_XLR		19
 #define ICON_BTN_UP			20
-#define ICON_CLEAR			21
+#define ICON_HOLD_LAST		21
+#define ICON_HOLD_LASTN		22
+#define ICON_CLEAR			23
 
 extern unsigned int		MainMenuItemIndex;
 extern unsigned int		FixtureModeMenuItemIndex;
@@ -215,10 +227,15 @@ extern TWifiCrmx		Wifi;
 extern int 				GlobalDebug[8];
 
 typedef struct
-{											//  DWL	DSL	DLL
+{											//  DWL	DSL	DLL	SPL
 	unsigned int	DmxAddress;				//	1	1	1
 	unsigned int	WorklightEn;			// 	1	1	1
+#ifndef COMPILATION_FOR__SPL
 	unsigned int	WorklightLvl[6];		// 	1	2+1	5
+#else
+	unsigned int	ChannelAlwOn[4];		// 	1	2+1	5
+	unsigned int	Reserved[2];
+#endif
 	unsigned int	WifiEna;				// 	1	1	1
 	unsigned int	HoldLast;				// 	1	1	1
 	unsigned int	WifiToXLR;				// 	1	1	1

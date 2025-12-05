@@ -3,8 +3,6 @@
 
 *********************************************************************************************
 */
-#ifdef COMPILATION_FOR__DSL
-
 #ifndef DC5_DSL_GLOBALS_H_
 #define DC5_DSL_GLOBALS_H_
 
@@ -39,6 +37,7 @@
 #define WORKLIGHT_LEVEL_CHANNELLS		2		// IC
 #define DEVICE_CAN_BE_CALIBRATED
 #define LED_DMX__FLASH_IF_DISPLAY_OFF
+#define WORKLIGHT_IS_PRESENT
 
 #ifdef DEBUG_MODE
 //#define GET_EXTERNAL_TEMPERATURE_FROM_DMX_4
@@ -78,4 +77,3 @@ extern const int FLASH_Calibration_Data[CALIBRATION_DATA_ARR_SIZE];
 
 #endif /* DC5_DSL_GLOBALS_H_ */
 
-#endif

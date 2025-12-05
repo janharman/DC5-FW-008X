@@ -5,7 +5,6 @@
  *      Author: Jan
  */
 
-#ifdef COMPILATION_FOR__DSL
 #include <dc5_Globals.h>
 #include "dc5_RdmDef.h"
 #include "dc5_Boot_Glob.h"
@@ -55,7 +54,7 @@ const TDisplayItemStruct DisplayFixedBackgroundItems[DISP_IDX_BKGD_LAST_EMPTY_PO
 //--------------------------------------------------------------------------------------------
 // 00 Logo Screen									x		y		w 		h
 //--------------------------------------------------------------------------------------------
-	{FDIT_LOGO,			0,							64,		0,		64,		8		},
+	{FDIT_LOGO,			0,							55,		0,		73,		8		},
 	{FDIT_SM_CHAR,		"LOADING\x02",				0,		3,		8,	 	0		},
 	{FDIT_SM_CHAR,		"Version:",					0,	 	4,	 	8, 		0		},
 	{FDIT_SM_CHAR,		APPLICATION_FW_VERSION,		0,	 	5,		5, 		0		},
@@ -601,4 +600,3 @@ const TDisplayButtonsFnc		DisplayButtonsFunc[DISP_MAX_SCREEN_NR+1] =
 	},
 };
 
-#endif

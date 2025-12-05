@@ -200,16 +200,8 @@ void initPwmTimer(void)
 	TIM3->CCR3 = 1000;			// strida chan3
 	TIM3->CCR4 = 1000;			// strida chan4
 
-	if (!FLASH_UnitSettings.Output20kHz)
-	{
-		PWM_Total_Period = PWM_MAXIMUM_PERIOD_VALUE;
-		TIM3->PSC = 1;		 	// Set prescaler to PWM frequency 500 Hz
-	}
-	else
-	{
-		PWM_Total_Period = PWM_MAXIMUM_PERIOD_VALUE_20kHz;
-		TIM3->PSC = 0;		 	// Set prescaler to PWM frequency 20 kHz
-	}
+	PWM_Total_Period = PWM_MAXIMUM_PERIOD_VALUE;
+	TIM3->PSC = 1;		 	// Set prescaler to PWM frequency 500 Hz
 	TIM3->ARR = PWM_Total_Period;			// perioda
 	TIM3->CCMR1 = 0x6868;		// mod PWM
 	TIM3->CCMR2 = 0x6868;		// mod PWM
@@ -222,10 +214,6 @@ void initPwmTimer(void)
 					TIM_CCER_CC2P |
 					TIM_CCER_CC1E |
 					TIM_CCER_CC1P;
-
-	TIM3->DIER = TIM_DIER_UIE;
-	NVIC->ISER[1] |= 1<<(TIM3_IRQn-32);				// Enable INTERRUPT in NVIC
-
 	TIM3->CR1 = TIM_CR1_CEN + TIM_CR1_ARPE;			// start timer
 }
 

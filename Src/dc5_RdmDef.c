@@ -280,6 +280,80 @@ const TParameterDescription ParamDescriptor[NUM_OF_MANUFACTURER_SPECIFIC_IDS] =
 
 #endif
 
+
+#ifdef COMPILATION_FOR__SPL
+const tDmxPersonality		DmxPersonality[DMX_MODE_NUMBER_OF_MODES] =
+{
+		{
+		/* Text			*/		"Channels Switch",
+		/* ChNr			*/		4,
+		/* SlotInfo		*/		{
+				/* 0 		*/		{
+				/* LabelID 	*/			SD_INTENSITY,
+				/* Name		*/			"Power Ch1",
+									},
+				/* 1 		*/		{
+				/* LabelID 	*/			SD_INTENSITY,
+				/* Name		*/			"Power Ch2",
+									},
+				/* 2 		*/		{
+				/* LabelID 	*/			SD_INTENSITY,
+				/* Name		*/			"Power Ch3",
+									},
+				/* 3 		*/		{
+				/* LabelID 	*/			SD_INTENSITY,
+				/* Name		*/			"Power Ch4",
+									},
+								},
+		}
+};
+
+const char SensorDefinition[RDM_SENSOR_COUNT][30]=
+{
+		{0,		0,		1,		1,		0, 0,	3, 0xE8,		0, 0,		3, 0x52,		0, 	'C', 'h', 'i', 'p', ' ', 'T', 'e', 'm', 'p', 'e', 'r', 'a', 't', 'u', 'r', 'e'},
+};
+
+const short SupportedParameterList[NUM_OF_ALL_SUPPORTED_IDS] =
+{
+		SWS__(E120_QUEUED_MESSAGE),					// 0020
+		SWS__(E120_STATUS_MESSAGES),				// 0030
+		SWS__(E120_STATUS_ID_DESCRIPTION),			// 0031
+		SWS__(E120_DEVICE_MODEL_DESCRIPTION),		// 0080
+		SWS__(E120_MANUFACTURER_LABEL),				// 0081
+		SWS__(E120_DEVICE_LABEL),					// 0082
+		SWS__(E120_DMX_PERSONALITY_DESCRIPTION),	// 00E1
+		SWS__(E120_DMX_PERSONALITY),				// 00E0
+		SWS__(E120_SLOT_INFO),						// 0120
+		SWS__(E120_SLOT_DESCRIPTION),				// 0121
+		SWS__(E137_DMX_FAIL_MODE),					// 0141
+		SWS__(E120_SENSOR_DEFINITION),				// 0200
+		SWS__(E120_SENSOR_VALUE),					// 0201
+		SWS__(E120_DEVICE_HOURS),					// 0400
+		SWS__(E120_DEVICE_POWER_CYCLES),			// 0405
+		/* Manufacturer specific PIDs */
+		SWS__(ALP_PID_ALWAYS_ON__CH1),				// 8080
+		SWS__(ALP_PID_ALWAYS_ON__CH2),				// 8081
+		SWS__(ALP_PID_ALWAYS_ON__CH3),				// 8082
+		SWS__(ALP_PID_ALWAYS_ON__CH4),				// 8083
+		SWS__(ALP_PID_HOLD_LAST_DMX_FAIL),			// 8100
+		SWS__(ALP_PID_FAN_MODE),					// B200
+		SWS__(ALP_PID_CRMX_WIRELESS_DMX_ENABLED),	// 8110
+};
+
+const TParameterDescription ParamDescriptor[NUM_OF_MANUFACTURER_SPECIFIC_IDS] =
+{
+		/* 				PID							PDL 		Data Type		Command Class		Type					Unit				Prefix	Min Value	Max Value	Default V.	Description			*/
+		{SWS__(ALP_PID_ALWAYS_ON__CH1),				1,	E120_DS_UNSIGNED_BYTE,	E120_CC_GET_SET,	0x80,					0,					0,		0x00000000,	0x01000000,	0x01000000,	"Ch 1 Always ON"				},
+		{SWS__(ALP_PID_ALWAYS_ON__CH2),				1,	E120_DS_UNSIGNED_BYTE,	E120_CC_GET_SET,	0x80,					0,					0,		0x00000000,	0x01000000,	0x01000000,	"Ch 2 Always ON"				},
+		{SWS__(ALP_PID_ALWAYS_ON__CH3),				1,	E120_DS_UNSIGNED_BYTE,	E120_CC_GET_SET,	0x80,					0,					0,		0x00000000,	0x01000000,	0x01000000,	"Ch 3 Always ON"				},
+		{SWS__(ALP_PID_ALWAYS_ON__CH4),				1,	E120_DS_UNSIGNED_BYTE,	E120_CC_GET_SET,	0x80,					0,					0,		0x00000000,	0x01000000,	0x01000000,	"Ch 4 Always ON"				},
+		{SWS__(ALP_PID_HOLD_LAST_DMX_FAIL),			1,	E120_DS_UNSIGNED_BYTE,	E120_CC_GET_SET,	0x80,					0,					0,		0x00000000,	0x01000000,	0x01000000,	"Hold Last after DMX Fail"		},
+		{SWS__(ALP_PID_FAN_MODE),					1,	E120_DS_UNSIGNED_BYTE,	E120_CC_GET_SET,	0x82,					0,					0,		0x00000000,	0x03000000,	0x03000000,	"Cooling Fan Mode"				},
+		{SWS__(ALP_PID_CRMX_WIRELESS_DMX_ENABLED),	1,	E120_DS_UNSIGNED_BYTE,	E120_CC_GET,		0x80,					0,					0,		0x00000000,	0x01000000,	0x00000000,	"CRMX Wireless DMX Enabled"		},
+};
+
+#endif
+
 __attribute__((section(".flash_Rdm")))
 const tRdmSetup 				FLASH_RdmSetup =
 {

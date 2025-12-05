@@ -78,6 +78,7 @@
 #define E120_PROXIED_DEVICES                              0x0010
 #define E120_PROXIED_DEVICE_COUNT                         0x0011
 #define E120_COMMS_STATUS                                 0x0015
+#define E137_DMX_FAIL_MODE								  0x0141	// toto nejak nefunguje, asi blbe PID, nebo
 
 /* Category - Status Collection    */
 #define E120_QUEUED_MESSAGE                               0x0020 /* See Table A-4                                              */
@@ -194,6 +195,10 @@
 #define ALP_PID_WORKLIGHT_LEVEL_BLU						0x8004	// BLUE
 #define ALP_PID_WORKLIGHT_LEVEL_WHI						0x8005	// WHITE
 #define ALP_PID_WORKLIGHT_LEVEL_CHR						0x8008	// CHROMACITY
+#define ALP_PID_ALWAYS_ON__CH1							0x8080	// ALWAYS ON - CH 1
+#define ALP_PID_ALWAYS_ON__CH2							0x8081	// ALWAYS ON - CH 2
+#define ALP_PID_ALWAYS_ON__CH3							0x8082	// ALWAYS ON - CH 3
+#define ALP_PID_ALWAYS_ON__CH4							0x8083	// ALWAYS ON - CH 4
 #define ALP_PID_HOLD_LAST_DMX_FAIL						0x8100
 #define ALP_PID_CRMX_WIRELESS_DMX_ENABLED				0x8110
 #define ALP_PID_FAN_MODE								0x8200

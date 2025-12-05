@@ -111,6 +111,10 @@ void Process_DMX_XLR_Data_Fnc(void)
 	for (int i=0; i<MAX_USED_DMX_CHANNELS; i++)
 		DMX_XLR_Value[i] = DmxXLR_Data[i];
 #endif
+#ifdef COMPILATION_FOR__SPL
+	for (int i=0; i<MAX_USED_DMX_CHANNELS; i++)
+		DMX_XLR_Value[i] = DmxXLR_Data[i];
+#endif
 	DMX_Is_Present |= (DMX_PR_XLR | DMX_PR_FROM_STRT);
 	Process_DMX_XLR_Data = 0;
 	dmx_xlr_present_ctc = 22;
@@ -127,6 +131,10 @@ void Process_DMX_CRMX_Data_Fnc(void)
 	DMX_CRMX_Value = *crmx;
 #endif
 #ifdef COMPILATION_FOR__DLL
+	for (int i=0; i<MAX_USED_DMX_CHANNELS; i++)
+		DMX_CRMX_Value[i] = *crmx++;
+#endif
+#ifdef COMPILATION_FOR__SPL
 	for (int i=0; i<MAX_USED_DMX_CHANNELS; i++)
 		DMX_CRMX_Value[i] = *crmx++;
 #endif

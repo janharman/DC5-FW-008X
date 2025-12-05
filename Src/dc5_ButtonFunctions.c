@@ -90,7 +90,9 @@ void Decode_MenuEnterAction(unsigned int ent_act_idx)
 
 void Evaluate_Buttons_Actions(void)
 {
+#if defined(COMPILATION_FOR__DSL) || defined(COMPILATION_FOR__DLL) || defined(COMPILATION_FOR__DWL)
 	unsigned int bck = EditableItemValue;
+#endif
 	const TDisplayButtonsFnc * dbf = &DisplayButtonsFunc[Actual_Screen_Number];
 
 	if (BUTTON_ANY_PRESSED)
@@ -140,6 +142,7 @@ void Evaluate_Buttons_Actions(void)
 				EditableItemValue = bck;
 				break;
 #endif
+
 #if defined(COMPILATION_FOR__DSL) || defined(COMPILATION_FOR__DLL)
 		case BTN_DN_CHANGE_WORKLIGHT_LVL:
 				EditableItemValue = UnitSettings.WorklightLvl[WorklightLvlsItemIndex];
@@ -154,6 +157,7 @@ void Evaluate_Buttons_Actions(void)
 				EditableItemValue = bck;
 				break;
 #endif
+
 #ifdef COMPILATION_FOR__DLLz
 		case BTN_DN_CHANGE_WORKLIGHT_LVL:
 				EditableItemValue = UnitSettings.WorklightLvl[WorklightLvlsItemIndex];
@@ -257,6 +261,9 @@ void Evaluate_Buttons_Actions(void)
 #endif
 #ifdef COMPILATION_FOR__DLL
 				x = 5;
+#endif
+#ifdef COMPILATION_FOR__SPL
+				x = 2;
 #endif
 				if (EditableItemValue >= x) EditableItemValue = 0;
 				ManualLevelItemIndex = EditableItemValue;

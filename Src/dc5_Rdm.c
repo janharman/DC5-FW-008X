@@ -17,7 +17,9 @@
 #include "rdm.h"
 #include "dc5_Boot_Glob.h"
 #include "dc5_Display.h"
+#ifdef DEVICE_CAN_BE_CALIBRATED
 #include <dc5_DSL_IntensityCal.h>
+#endif
 
 /* Global variables */
 unsigned int			RDM_QueuedMessages[QUEUED_MESSAGES_BUFF_MAX];	// Message Queue
@@ -34,7 +36,7 @@ int						RDM_WriteDataError = 0;
 #define ALL_DEVICES_UID				0xFFFFFFFF
 
 #define	DI_RDM_PROTOCOL_VERSION			0x0100
-#define	DI_PRODUCT_CATEGORY				E120_PRODUCT_CATEGORY_FIXTURE_FIXED
+#define	DI_PRODUCT_CATEGORY				E120_PRODUCT_CATEGORY_POWER_CONTROL
 #define DI_SOFTWARE_VERSION				((*(int*)FIRMWARE_VERSION)-(*(int*)"0000"))
 #define	RDM_WRITE_SN_CC					0x84
 #define RDM_WRITE_SN_TRAIL_CODE			0x3B
@@ -307,6 +309,21 @@ const tsAdrToPid AdrPid[NUM_OF_PARAMETERS_TO_QUEUE] = {
 };
 #endif
 
+#ifdef COMPILATION_FOR__SPL
+
+#define NUM_OF_PARAMETERS_TO_QUEUE		(4+MANUF_SPEC_PID_FAN_MENU)
+
+const tsAdrToPid AdrPid[NUM_OF_PARAMETERS_TO_QUEUE] = {
+		{&UnitSettings.DmxAddress,		SWS__(E120_DMX_START_ADDRESS)},
+		{&UnitSettings.WorklightEn,		SWS__(ALP_PID_WORKLIGHT_ENABLED)},
+		{&UnitSettings.WifiEna,			SWS__(ALP_PID_CRMX_WIRELESS_DMX_ENABLED)},
+		{&UnitSettings.HoldLast,		SWS__(ALP_PID_HOLD_LAST_DMX_FAIL)},
+#ifdef FAN_MENU_IS_INCLUDED
+		{&UnitSettings.FanMode,			SWS__(ALP_PID_FAN_MODE)},
+#endif
+};
+#endif
+
 void Write_To_MessageQueue_by_VarAddress(unsigned int * varaddr)
 {
 	for (int i=0; i<NUM_OF_PARAMETERS_TO_QUEUE; i++)
@@ -567,6 +584,13 @@ void Execute_GET_Command_Class(unsigned char * d, int msg_type)
 	case SWS__(E120_SLOT_DESCRIPTION):
 			Fill_Slot_Description_Data(__swapShort(*(unsigned short *)&d[3]));
 			break;
+	case SWS__(E137_DMX_FAIL_MODE):
+			RDM_Packet.DataS[0] = 0;
+			RDM_Packet.DataS[1] = UnitSettings.HoldLast*0xFFFF;
+			RDM_Packet.DataS[2] = 0;
+			RDM_Packet.DataS[3] = 0;
+			RDM_Packet.ParameterDataLength = 7;
+			break;
 	case SWS__(E120_SENSOR_DEFINITION):
 			memcpy(RDM_Packet.Data, SensorDefinition[d[3]], 30);
 			RDM_Packet.ParameterDataLength = 30;
@@ -624,6 +648,25 @@ void Execute_GET_Command_Class(unsigned char * d, int msg_type)
 			break;
 	case SWS__(ALP_PID_WORKLIGHT_LEVEL_WHI):
 			RDM_Packet.Data[0] = (UnitSettings.WorklightLvl[3]);
+			RDM_Packet.ParameterDataLength = 1;
+			break;
+#endif
+
+#ifdef COMPILATION_FOR__SPL
+	case SWS__(ALP_PID_ALWAYS_ON__CH1):
+			RDM_Packet.Data[0] = UnitSettings.ChannelAlwOn[0];
+			RDM_Packet.ParameterDataLength = 1;
+			break;
+	case SWS__(ALP_PID_ALWAYS_ON__CH2):
+			RDM_Packet.Data[0] = UnitSettings.ChannelAlwOn[1];
+			RDM_Packet.ParameterDataLength = 1;
+			break;
+	case SWS__(ALP_PID_ALWAYS_ON__CH3):
+			RDM_Packet.Data[0] = UnitSettings.ChannelAlwOn[2];
+			RDM_Packet.ParameterDataLength = 1;
+			break;
+	case SWS__(ALP_PID_ALWAYS_ON__CH4):
+			RDM_Packet.Data[0] = UnitSettings.ChannelAlwOn[3];
 			RDM_Packet.ParameterDataLength = 1;
 			break;
 #endif
@@ -716,6 +759,14 @@ void Execute_SET_Command_Class(unsigned char * d, int msg_type)
 	case SWS__(E120_DEVICE_LABEL):
 			writeAndSetDeviceLabel(d[2], &d[3]);
 			break;
+	case SWS__(E137_DMX_FAIL_MODE):
+			x = (d[5] == 0xFF) && (d[6] == 0xFF);
+			if (x != UnitSettings.HoldLast)
+			{
+				UnitSettings.HoldLast = x;
+				SaveSetupParametersToFLASH(WRITE_TO_FLASH__UNIT_SETTINGS, 0);
+			}
+			break;
 	case SWS__(E120_IDENTIFY_DEVICE):
 			RDM_Identifiing_Device = d[3];
 			break;
@@ -739,6 +790,9 @@ void Execute_SET_Command_Class(unsigned char * d, int msg_type)
 #ifdef COMPILATION_FOR__DLL
 			x = d[3];
 			pui = &UnitSettings.WorklightLvl[4];
+#endif
+#ifdef COMPILATION_FOR__SPL
+			break;
 #endif
 			if (*pui != x)
 			{
@@ -790,6 +844,40 @@ void Execute_SET_Command_Class(unsigned char * d, int msg_type)
 			if (UnitSettings.WorklightLvl[1] != x)
 			{
 				UnitSettings.WorklightLvl[1] = x;
+				SaveSetupParametersToFLASH(WRITE_TO_FLASH__UNIT_SETTINGS, 0);
+			}
+			break;
+#endif
+#ifdef COMPILATION_FOR__SPL
+	case SWS__(ALP_PID_ALWAYS_ON__CH1):
+			x = !!d[3];
+			if (x != UnitSettings.ChannelAlwOn[0])
+			{
+				UnitSettings.ChannelAlwOn[0] = x;
+				SaveSetupParametersToFLASH(WRITE_TO_FLASH__UNIT_SETTINGS, 0);
+			}
+			break;
+	case SWS__(ALP_PID_ALWAYS_ON__CH2):
+			x = !!d[3];
+			if (x != UnitSettings.ChannelAlwOn[1])
+			{
+				UnitSettings.ChannelAlwOn[1] = x;
+				SaveSetupParametersToFLASH(WRITE_TO_FLASH__UNIT_SETTINGS, 0);
+			}
+			break;
+	case SWS__(ALP_PID_ALWAYS_ON__CH3):
+			x = !!d[3];
+			if (x != UnitSettings.ChannelAlwOn[2])
+			{
+				UnitSettings.ChannelAlwOn[2] = x;
+				SaveSetupParametersToFLASH(WRITE_TO_FLASH__UNIT_SETTINGS, 0);
+			}
+			break;
+	case SWS__(ALP_PID_ALWAYS_ON__CH4):
+			x = !!d[3];
+			if (x != UnitSettings.ChannelAlwOn[3])
+			{
+				UnitSettings.ChannelAlwOn[3] = x;
 				SaveSetupParametersToFLASH(WRITE_TO_FLASH__UNIT_SETTINGS, 0);
 			}
 			break;

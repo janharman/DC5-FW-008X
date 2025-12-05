@@ -5,7 +5,8 @@
  *      Author: Jan Harman
  */
 
-#ifdef COMPILATION_FOR__DSL
+// Folder DSL je vylouceny z kompilace pro ostatni kompilace pomoci
+// Project -> Properties -> C/C++ General -> Paths and Symbols -> Source Location -> DC5F007X.Src -> Filter(DSL/*)
 
 #include <math.h>
 #include <string.h>
@@ -669,5 +670,4 @@ void Light_Control_Initialization(void)
 	MainIntensity = 0;
 }
 
-#endif
 

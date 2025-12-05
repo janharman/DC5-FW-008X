@@ -6,11 +6,13 @@
  */
 
 #include <string.h>
+#include <stdio.h>
 #include "stm32h5xx.h"
 #include "dc5_OLED_286446p.h"
 #include "dc5_Globals.h"
 #include "dc5_DisplayConst.h"
 #include "dc5_RdmDef.h"
+
 /* GLOBAL VARIABLES */
 unsigned int DispTimeoutCounter;			// display is changed after Timeout elapses
 
@@ -32,6 +34,8 @@ void RefreshMenuItems(const TDisplayItemStruct * it)
 	int itemnr = it->x;
 	const TDisplayItemStruct * fixItem = &DisplayFixedBackgroundItems[it->y+itemnr];
 	unsigned char len;
+	char b[32];
+	char * c;
 
 	while (itemnr--)
 	{
@@ -40,11 +44,22 @@ void RefreshMenuItems(const TDisplayItemStruct * it)
 //					if (!(*(int*)fixItem->pData)) FontBrightness = 0x08;
 			len = fixItem->w;
 			if (refval == itemnr) len |= IT_INVERSE;
-			if (fixItem->ItemType == DIT_MENU_ITEM_B)
-				Show_Bold_String(fixItem->ItemPointer, fixItem->y, fixItem->x, len);
-			else if (fixItem->ItemType == DIT_MENU_ITEM_N)
-				Show_Normal_String(fixItem->ItemPointer, fixItem->y, fixItem->x, len);
-//			FontBrightness = 0x0f;
+			switch (fixItem->ItemType)
+			{
+			case DIT_MENU_ITEM_B:
+					Show_Bold_String(fixItem->ItemPointer, fixItem->y, fixItem->x, len);
+					break;
+			case DIT_MENU_ITEM_N:
+					Show_Normal_String(fixItem->ItemPointer, fixItem->y, fixItem->x, len);
+					break;
+			case DIT_MENU_ITEM_D:
+					strcpy(b, fixItem->ItemPointer);
+					c = &b[fixItem->h>>4];
+					sprintf(c, "%03d", UnitSettings.DmxAddress+itemnr);
+					c[3] = ' ';
+					Show_Normal_String(b, fixItem->y, fixItem->x, len);
+					break;
+			}
 	}
 }
 
@@ -446,11 +461,11 @@ void IconManager(void)
 	CircularCounter++;
 
 	// 1. top -> Worklight
-	if (Worklight_Active & 1)
+	if (UnitSettings.HoldLast)
 	{
-		MainScreenIcon[0] = ICON_SHOWER;
-		if ((Worklight_Active & 2) && (CircularCounter & 1))
-				MainScreenIcon[0] = ICON_SHOWERN;
+		MainScreenIcon[0] = ICON_HOLD_LAST;
+		if ((DMX_Is_Present & DMX_PR_ANY) && (CircularCounter & 1))
+				MainScreenIcon[0] = ICON_HOLD_LASTN;
 	}
 
 	// 2. XLR

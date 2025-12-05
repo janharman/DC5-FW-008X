@@ -11,7 +11,7 @@
 #define STR_HELPER(x) 					#x
 #define STR(x) 							STR_HELPER(x)
 
-#define RDM_DEVICE_DEFAULT_SERIAL_NR	1559
+#define RDM_DEVICE_DEFAULT_SERIAL_NR	1555
 
 
 #define RDM_DEVICE_HIGH_SERIAL_NR		(RDM_DEVICE_MODEL_ID << 16)
@@ -87,8 +87,8 @@ extern const TParameterDescription 			ParamDescriptor[NUM_OF_MANUFACTURER_SPECIF
 // STUDIO
 #ifdef COMPILATION_FOR__DSL
 #define RDM_DEVICE_MODEL_DESCRIPTION		"FL200"
-#define	RDM_DEVICE_MODEL_ID					0xD002			// as it is DSL
 #define RDM_DEVICE_DEFAULT_LABEL			"Fixture-" RDM_DEVICE_MODEL_DESCRIPTION "-" STR(RDM_DEVICE_DEFAULT_SERIAL_NR)
+#define	RDM_DEVICE_MODEL_ID					0xD002			// as it is DSL
 #define	DMX_MODE_NUMBER_OF_MODES			2
 #define	DMX_MODE							UnitSettings.StroboEnabled+1
 #define RDM_SENSOR_COUNT					3
@@ -111,6 +111,22 @@ extern const TParameterDescription 			ParamDescriptor[NUM_OF_MANUFACTURER_SPECIF
 #define RDM_DMX512_FOOTPRINT				6
 #define NUM_OF_MANUFACTURER_SPECIFIC_IDS	(9+MANUF_SPEC_PID_FAN_MENU)
 #define NUM_OF_ALL_SUPPORTED_IDS			13+NUM_OF_MANUFACTURER_SPECIFIC_IDS
+extern const short 							SupportedParameterList[NUM_OF_ALL_SUPPORTED_IDS];
+extern const TParameterDescription 			ParamDescriptor[NUM_OF_MANUFACTURER_SPECIFIC_IDS];
+#endif
+
+
+// SWITCH
+#ifdef COMPILATION_FOR__SPL
+#define RDM_DEVICE_MODEL_DESCRIPTION		"PSW"	// Power SWitch
+#define RDM_DEVICE_DEFAULT_LABEL			"Fixture-" RDM_DEVICE_MODEL_DESCRIPTION "-" STR(RDM_DEVICE_DEFAULT_SERIAL_NR)
+#define	RDM_DEVICE_MODEL_ID					0xD004			// as it is SPL
+#define	DMX_MODE_NUMBER_OF_MODES			1
+#define	DMX_MODE							1
+#define RDM_SENSOR_COUNT					1
+#define RDM_DMX512_FOOTPRINT				4
+#define NUM_OF_MANUFACTURER_SPECIFIC_IDS	(7+MANUF_SPEC_PID_FAN_MENU)
+#define NUM_OF_ALL_SUPPORTED_IDS			15+NUM_OF_MANUFACTURER_SPECIFIC_IDS
 extern const short 							SupportedParameterList[NUM_OF_ALL_SUPPORTED_IDS];
 extern const TParameterDescription 			ParamDescriptor[NUM_OF_MANUFACTURER_SPECIFIC_IDS];
 #endif

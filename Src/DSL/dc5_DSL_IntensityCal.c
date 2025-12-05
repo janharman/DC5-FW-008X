@@ -5,6 +5,8 @@
  *      Author: harma
  */
 
+// Folder DSL je vylouceny z kompilace pro SPL pomoci
+// Project -> Properties -> C/C++ General -> Paths and Symbols -> Source Location -> DC5F007X.Src -> Filter(DSL/*)
 #include <dc5_DSL_IntensityCal.h>
 
 __attribute__((section(".flash_PrecisionCalibration")))

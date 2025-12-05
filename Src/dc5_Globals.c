@@ -100,12 +100,17 @@ const TUnitSettings				FLASH_UnitSettings =
 {
 	7,								// Dimmer Patch
 	0,								// Worklight Enabled
+#ifndef COMPILATION_FOR__SPL
 	{2, 0, 0, 0, 0},				// Worklight Level [6]
+#else
+	{0, 0, 0, 0},						// Channel Always ON[4]
+	{0, 0},							// Reserved [2]
+#endif
 	0,								// WifiEna
 	0,								// Hold Last
 	0,								// WifiToXLR
 	0,								// ManualMode
-	{10, 20, 30, 40, 50},			// ManualModLvl [6]
+	{0, 0, 0, 0, 0, 0},				// ManualModLvl [6]
 	0,								// Off Display
 	0,								// Strobo Enabled
 	2,								// Fan Mode
