@@ -27,7 +27,7 @@ int			DmxCRMX_OverrunError;
 void Reset_UART_CRMX_For_ReceivingDMX(void)
 {
 	DmxCRMX_RecStatus = DSX_BREAK_IS_AWAITING;
-	DMX_XLR_DIR_RECEIVE;
+//	DMX_XLR_DIR_RECEIVE;
 	USART2->CR1 = 	USART_CR1_M0;			// 9 Data Bits
 	USART2->CR2 = 	0;						// 1 Stop Bits
 	// Module clock for UART3 is System clock = 80MHz.

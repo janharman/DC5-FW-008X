@@ -52,9 +52,9 @@ void initPins()
 	GPIOA->MODER =
 					//GPIO_MODER_MODE0_1 |	// Input Mode - FAN TACHO
 					GPIO_MODER_MODE1_1 |	// Alternate Fnc - TIM1_CH3 = PWM_OUT_FAN
-					GPIO_MODER_MODE2_0 |	// Outpu Mode - LED DMX
+					GPIO_MODER_MODE2_0 |	// Output Mode - LED DMX
 					GPIO_MODER_MODE3 |		// Analog mode - ADC1_IN15 - Power Supervisor
-					//GPIO_MODER_MODE4 |	// N/A
+					GPIO_MODER_MODE4_0 |	// Output Mode - Fan Power On/Off
 					GPIO_MODER_MODE5 |		// Analog mode - ADC1_IN19 - Temperature
 					GPIO_MODER_MODE6_1 |	// Alternate Fnc - TIM3_CH1 = PWM_OUT_DIM4
 					GPIO_MODER_MODE7_1 |	// Alternate Fnc - TIM3_CH2 = PWM_OUT_DIM3
@@ -249,5 +249,6 @@ void initVariables(void)
 #endif
 	NumberOfStarts++;
 	EXTI->IMR1 = 0;
+	FAN_OUTPUT_POWER_OFF;
 }
 

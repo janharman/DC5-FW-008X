@@ -85,11 +85,14 @@ void General_Timed_Function(void)
 	{
 		floatFanOutPwmValue = 0;
 	}
-	FAN_SPEED_CTRL_REG = (int)floatFanOutPwmValue;
+	int fanout = (int)floatFanOutPwmValue;
+	FAN_SPEED_CTRL_REG = fanout;
+	if (fanout) FAN_OUTPUT_POWER_ON; else FAN_OUTPUT_POWER_OFF;
 	Display_fan_output = (floatFanOutPwmValue*100)/FAN_TIM_ARR_VALUE;
 #else
 	FAN_SPEED_CTRL_REG = 0;
 	Display_fan_output = 0;
+	FAN_OUTPUT_POWER_OFF;
 #endif
 }
 

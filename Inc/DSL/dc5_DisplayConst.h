@@ -104,6 +104,7 @@ typedef struct
 #define DIT_MENU_ITEM_N			4		// nekresli se pri fixed, ale az pri refresh NORMAL MENU ITEM
 #define DIT_ICON_16_X_16		5
 #define DIT_DIM_NUM_1234A		6
+#define DIT_MENU_ITEM_D			7		// nekresli se pri fixed, ale az pri refresh NORMAL MENU ITEM
 #define DIT_SM_NUMBER_DT32		8
 #define DIT_NORM_MASK_NUMBER	9
 #define DIT_HORIZONTAL_BAR		10

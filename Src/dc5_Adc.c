@@ -27,7 +27,7 @@
 #ifdef EXTERNAL_TEMPERATURE_SENSOR_IS_USED
 #define ADC_MUM_OF_ADC_CHANS		4
 #else
-#define ADC_MUM_OF_ADC_CHANS		2
+#define ADC_MUM_OF_ADC_CHANS		3
 #endif
 
 ADC_TypeDef * const SEL_ADC = ADC1;
@@ -45,13 +45,15 @@ const int 				Adc_Channels[ADC_MUM_OF_ADC_CHANS] =
 {
 		ADC1_CHAN__INT_VOLT_REF,
 		ADC1_CHAN__CPU_TEMP_SNS,
-		ADC1_CHAN__EXTERNAL_TMP,
 		ADC1_CHAN__VDD_CORE_VOLT,
+#ifdef EXTERNAL_TEMPERATURE_SENSOR_IS_USED
+		ADC1_CHAN__EXTERNAL_TMP,
+#endif
 };
 #define ADC_IDX___IN_VOLT_REF		0
 #define ADC_IDX___CPU_TEMPSNS		1
-#define ADC_IDX___EXTERNAL_TMP		2
-#define ADC_IDX___VDD_CORE_VOLT		3
+#define ADC_IDX___VDD_CORE_VOLT		2
+#define ADC_IDX___EXTERNAL_TMP		3
 unsigned int			ADC_RawADC_Data[ADC_MUM_OF_ADC_CHANS];
 
 //#define ADC_TEMPERATURE_SENSOR_1000_Rup1500_OHM
@@ -140,15 +142,17 @@ void ADC_Job(void)
 //		f = ((Adc_Filtered_Normalized[ADC_IDX___CPU_TEMPSNS] * 3.297 - ADC_CPU_TEMPERATURE_V30_VOLTAGE)/ADC_CPU_TEMPERATURE_AVG_SLOPE)+TS_CAL1_TEMP;
 		CpuTemperature = f*10;
 		break;
+	case ADC_IDX___VDD_CORE_VOLT:
+		// Baterie meri malo
+		CpuVdd = Adc_Filtered_Normalized[ADC_IDX___VDD_CORE_VOLT] * 4000 * 3.3;
+		break;
+#ifdef EXTERNAL_TEMPERATURE_SENSOR_IS_USED
 	case ADC_IDX___EXTERNAL_TMP:
 		// Externi teplomer meri moc
 		ExternalTemperature = adc_process_temperature(Adc_Filtered_Normalized[Adc_Conversion_Idx]);
 //		CpuVdd = Adc_Filtered_Normalized[Adc_Conversion_Idx] * 3297;
 		break;
-	case ADC_IDX___VDD_CORE_VOLT:
-		// Baterie meri malo
-		CpuVdd = Adc_Filtered_Normalized[ADC_IDX___VDD_CORE_VOLT] * 4000 * 3.3;
-		break;
+#endif
 	}
 	// increment index and start another conversion
 	Adc_Conversion_Idx++;

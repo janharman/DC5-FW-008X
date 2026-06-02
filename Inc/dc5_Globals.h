@@ -8,11 +8,11 @@
 #ifndef INC_DC5_GLOBALS_H_
 #define INC_DC5_GLOBALS_H_
 
-#define FIRMWARE_VERSION_HEX			0x5022
-#define FIRMWARE_VERSION				"5022"
+#define FIRMWARE_VERSION_HEX			0x5023
+#define FIRMWARE_VERSION				"5023"
 #define APPLICATION_FW_VERSION			"F"FIRMWARE_VERSION
-#define FIRMWARE_DATE					0x00251203
-#define FIRMWARE_DATE_TXT				"251203"
+#define FIRMWARE_DATE					0x00260602
+#define FIRMWARE_DATE_TXT				"260602"
 										// SERIAL NUMBER IS IN dc5_RdmDef.h
 
 #define HARDWARE_ID_DC5					0x0DC50000
@@ -20,8 +20,8 @@
 //#define HARDWARE_VERSION_H00A
 //#define HARDWARE_VERSION_H01A			// OLED Display SSD1306
 //#define HARDWARE_VERSION_H01B			// OLED Display SH1106
-#define HARDWARE_VERSION_H01C			// OLED Display SSD1306 s predelanym HW pin BS0 na GND
-//#define HARDWARE_VERSION_H02A			// OLED Display SSD1306
+//#define HARDWARE_VERSION_H01C			// OLED Display SSD1306 s predelanym HW pin BS0 na GND
+#define HARDWARE_VERSION_H02A			// OLED Display SSD1306
 
 #ifdef  HARDWARE_VERSION_H02A
 #define DISPLAY_CTRL_4WIRE_SPI
@@ -55,11 +55,19 @@
 #endif
 
 // ************ Common defines for all compilations *************
-#define MANUF_SPEC_PID_FAN_MENU			0
 #define FAN_MENU_IS_INCLUDED
 #ifdef FAN_MENU_IS_INCLUDED
-#undef MANUF_SPEC_PID_FAN_MENU
 #define MANUF_SPEC_PID_FAN_MENU			1
+#define SVC_ADVANCED_NUM_OF_ITEMS		6
+#define SVC_ADVANCED_MENU_ITEMS_CNT		3
+#define SVC_DATA_NUM_OF_ITEMS			14
+#define SVC_DATA_NUM_OF_REFRESH			12
+#else
+#define MANUF_SPEC_PID_FAN_MENU			0
+#define SVC_ADVANCED_NUM_OF_ITEMS		5
+#define SVC_ADVANCED_MENU_ITEMS_CNT		2
+#define SVC_DATA_NUM_OF_ITEMS			13
+#define SVC_DATA_NUM_OF_REFRESH			10
 #endif
 // --------------------------------------------------------------
 
@@ -67,7 +75,7 @@
 #include "dc5_SPL_Globals.h"
 #endif
 #ifdef COMPILATION_FOR__DWL
-#include "dc4_DWL_Globals.h"
+#include "dc5_DWL_Globals.h"
 #endif
 #ifdef COMPILATION_FOR__DSL
 #include "dc5_DSL_Globals.h"
@@ -110,6 +118,8 @@
 #define OLED_DC_0					GPIOC->BSRR = GPIO_BSRR_BR14
 #define OLED_DC_1					GPIOC->BSRR = GPIO_BSRR_BS14
 #define FAN_ROTATION_IN				(GPIOA->IDR & GPIO_IDR_ID0)
+#define FAN_OUTPUT_POWER_ON			GPIOA->BSRR = GPIO_BSRR_BS4
+#define FAN_OUTPUT_POWER_OFF		GPIOA->BSRR = GPIO_BSRR_BR4
 // Debug LEDs
 #define LED_DEBUG_D6_ON				(GPIOH->BSRR = GPIO_BSRR_BR0)
 #define LED_DEBUG_D6_OFF			(GPIOH->BSRR = GPIO_BSRR_BS0)
@@ -118,10 +128,10 @@
 #define LED_DEBUG_D7_OFF			(GPIOH->BSRR = GPIO_BSRR_BS12)
 #define LED_DEBUG_D7_TGL			(GPIOH->ODR ^= GPIO_ODR_OD1)
 
-#define SET_PWM_DUTY_FOR_DIM1(x)		TIM2->CCR4 = x
-#define SET_PWM_DUTY_FOR_DIM2(x)		TIM2->CCR3 = x
-#define SET_PWM_DUTY_FOR_DIM3(x)		TIM2->CCR2 = x
-#define SET_PWM_DUTY_FOR_DIM4(x)		TIM2->CCR1 = x
+#define SET_PWM_DUTY_FOR_DIM1(x)		TIM3->CCR4 = x
+#define SET_PWM_DUTY_FOR_DIM2(x)		TIM3->CCR3 = x
+#define SET_PWM_DUTY_FOR_DIM3(x)		TIM3->CCR2 = x
+#define SET_PWM_DUTY_FOR_DIM4(x)		TIM3->CCR1 = x
 #define PWM_MAXIMUM_PERIOD_VALUE		64000
 #define PWM_MAXIMUM_PERIOD_VALUE_20kHz	12000
 #define REC_DMX_BUFFER_SIZE	513
