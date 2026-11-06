@@ -41,6 +41,119 @@ void initClock()
 	RCC->CFGR2 = (0b100 << RCC_CFGR2_PPRE2_Pos);	// APB2 PRESCALER -> rcc_pclk2 = rcc_hclk1 / 2 = 125 MHz
 }
 
+#ifdef HARDWARE_TYPE__DC7
+void initPins()
+{
+	// nastaveni pinu. interrupty si resi kazdy driver sam
+	//
+//-------------------------------------------------------------------------------------
+// portA
+//-------------------------------------------------------------------------------------
+	RCC->AHB2ENR |= RCC_AHB2ENR_GPIOAEN;
+	GPIOA->MODER =
+					//GPIO_MODER_MODE0_1 |	// Input Mode - FAN TACHO
+					GPIO_MODER_MODE1_1 |	// Alternate Fnc - TIM2_CH2 = PWM_OUT_DIM2
+					GPIO_MODER_MODE2_0 |	// Alternate Fnc - TIM1_CH4 = PWM_OUT_FAN
+					GPIO_MODER_MODE3_1 |	// Alternate Fnc - TIM2_CH4 = PWM_OUT_DIM4
+					GPIO_MODER_MODE4_0 |	// Output Mode - GPIO = Fan Power On/Off
+					GPIO_MODER_MODE5 |		// Analog Mode - ADC1_IN19 - Temperature
+					GPIO_MODER_MODE6_0 |	// Output Mode - GPIO - PWM_OUT_POS (serial data for POSitioning LEDs)
+					GPIO_MODER_MODE7 |		// Analog mode - ADC1_INP7 - Power Supervisor
+					GPIO_MODER_MODE8_0 |	// Output mode - 			= DMX DIR
+					GPIO_MODER_MODE9_1 |	// Alternate Fnc - USART1_TX= DMX TXD
+					GPIO_MODER_MODE10_1 |	// Alternate Fnc - USART1_RX= DMX RXD
+					//GPIO_MODER_MODE11 |	// Input mode - BUTTON DN
+					//GPIO_MODER_MODE12 |	// Input mode - BUTTON UP
+					GPIO_MODER_MODE13_1 |	// Alternate Fnc - SWD IO
+					GPIO_MODER_MODE14_1 |	// Alternate Fnc - SWD CLK
+					GPIO_MODER_MODE15_1 |	// Alternate Fnc - USART2_RX = MODULE TXD
+					0;
+	GPIOA->OTYPER = 0;						// NO OPEN DRAIN
+	GPIOA->OSPEEDR = 0;						// ALL LOW SPEED
+	GPIOA->PUPDR = 	  (1 << 0) |			// pull-up FAN TACHO
+					  (1 << 22) |			// pull-up Button DN
+					  (1 << 24) |			// pull-up Button UP
+					  0;
+	GPIOA->AFR[0] 	= (1<<4) |				// PA1 = TIM2_CH2
+					  (14<<8) |				// PA2 = TIM3_CH1
+					  (1<<12) |				// PA3 = TIM2_CH4
+					  0;
+	GPIOA->AFR[1] 	= (7<<4) |				// PA9 = USART1_TX
+					  (7<<8) |				// PA10 = USART1_RX
+					  (0<<20) |				// PA13 = SWD_IO
+					  (0<<24) |				// PA14 = SWD_CLK
+					  (9<<28) |				// PA15 = USART2_RX
+					  0;
+//-------------------------------------------------------------------------------------
+// portB
+//-------------------------------------------------------------------------------------
+	RCC->AHB2ENR |= RCC_AHB2ENR_GPIOBEN;
+
+	GPIOB->MODER = 	GPIO_MODER_MODE0_1 |	// Alternate Fnc - TIM3_CH3 = PWM_OUT_DIM5
+					GPIO_MODER_MODE1_1 |	// Alternate Fnc - TIM3_CH4 = PWM_OUT_DIM6
+					GPIO_MODER_MODE2_1 |	// Alternate Fnc - TIM2_CH1 = PWM_OUT_DIM1
+					//GPIO_MODER_MODE3 |	// Input mode - BUTTON ENT
+					GPIO_MODER_MODE4_1 |	// Alternate Fnc - USART2_TX = MODULE RXD
+					GPIO_MODER_MODE5_1 |	// Alternate Fnc - SPI3_MOSI = OLED_SDIN
+					//GPIO_MODER_MODE6 |	// Input mode - MODULE IRQ
+					GPIO_MODER_MODE7_1 |	// Alternate Fnc - SPI3_SCK = OLED_SCLK
+					GPIO_MODER_MODE8_0 |	// Output mode - OLED_CS
+					GPIO_MODER_MODE10_1 |	// Alternate Fnc - TIM2_CH3 = PWM_OUT_DIM3
+					//GPIO_MODER_MODE12 |	// Input mode - BUTTON ESC
+					GPIO_MODER_MODE13_1 |	// Alternate Fnc - SPI2_SCK = MODULE_SCK
+					GPIO_MODER_MODE14_1 |	// Alternate Fnc - SPI2_MISO = MODULE_MISO
+					GPIO_MODER_MODE15_1;	// Alternate Fnc - SPI2_MOSI = MODULE_MOSI
+
+	GPIOB->OTYPER = 0;						// NO OPEN DRAIN
+	GPIOB->OSPEEDR = 0;						// ALL LOW SPEED
+	GPIOB->PUPDR =	GPIO_PUPDR_PUPD3_0 |	// PULL-UP = BUTTON_ENT
+					GPIO_PUPDR_PUPD6_0 |	// PULL-UP = MODULE_IRQ
+					GPIO_PUPDR_PUPD10_0 |	// PULL-UP = BUTTON_UP
+					GPIO_PUPDR_PUPD12_0;	// PULL-UP = BUTTON_DN
+	GPIOB->AFR[0] = (2<<0) |				// PB0 = TIM3_CH3
+					(2<<4) |				// PB1 = TIM3_CH4
+					(14<<8) |				// PB2 = TIM2_CH1
+					(13<<16) |				// PB4 = USART2_TX
+					(7<<20) |				// PB5 = SPI3_MOSI
+					(6<<28) |				// PB7 = SPI3_SCK
+					0;
+	GPIOB->AFR[1] = (1<<8) |				// PB10 = TIM2_CH3
+					(5<<20) |				// PB13 = SPI2_SCK
+					(5<<24) |				// PB14 = SPI2_MISO
+					(5<<28);				// PB15 = SPI2_MOSI
+	GPIOB->ODR = 0xA0;
+//-------------------------------------------------------------------------------------
+// portC
+//-------------------------------------------------------------------------------------
+	RCC->AHB2ENR |= RCC_AHB2ENR_GPIOCEN;
+	GPIOC->MODER = 	GPIO_MODER_MODE13_0 |		// Output mode - 			= MODULE_CS
+					GPIO_MODER_MODE14_0 |		// Output mode -			= OLED_DC
+					GPIO_MODER_MODE15_0;		// Output mode - 			= OLED_RES
+
+	GPIOC->OTYPER = 0;						// NO OPEN DRAIN
+	GPIOC->OSPEEDR = 0;						// ALL LOW SPEED
+	GPIOC->PUPDR =	0;						// NO PULL-UP, NO PULL-DN
+	GPIOC->AFR[0] = 0;						// NO ALTERNATE FUNCTION
+	GPIOC->AFR[1] = 0;						// NO ALTERNATE FUNCTION
+
+//-------------------------------------------------------------------------------------
+// portH
+//-------------------------------------------------------------------------------------
+	RCC->AHB2ENR |= RCC_AHB2ENR_GPIOHEN;
+	GPIOH->MODER = 	GPIO_MODER_MODE0_0 |	// Output mode - LED D6
+					GPIO_MODER_MODE1_0 |	// Output mode - LED D5 - DMX (BLUE front panel)
+					0;
+
+	GPIOH->ODR = 3;	// turn off both LEDs
+	GPIOH->OTYPER = 0;
+	GPIOH->OSPEEDR = 0;
+	GPIOH->PUPDR = 	0;
+	GPIOH->AFR[0] = 0;
+	GPIOH->AFR[1] = 0;
+}
+#endif
+
+#ifndef HARDWARE_TYPE__DC7
 void initPins()
 {
 	// nastaveni pinu. interrupty si resi kazdy driver sam
@@ -149,6 +262,7 @@ void initPins()
 	GPIOH->AFR[0] = 0;
 	GPIOH->AFR[1] = 0;
 }
+#endif
 
 void initSysTick()
 {
@@ -184,36 +298,57 @@ void initSPI3(void)
 }
 
 /* Used Timers
-	PA6 			TIM3_CH1 = PWM_OUT_DIM4
-	PA7 			TIM3_CH2 = PWM_OUT_DIM3
-	PB0				TIM3_CH3 = PWM_OUT_DIM2
-	PB1				TIM3_CH4 = PWM_OUT_DIM1
+	PB2 			TIM2_CH1 = PWM_OUT_DIM1
+	PA1 			TIM2_CH2 = PWM_OUT_DIM2
+	PB10 			TIM2_CH3 = PWM_OUT_DIM3
+	PA3 			TIM2_CH4 = PWM_OUT_DIM4
+	PB0				TIM3_CH3 = PWM_OUT_DIM5
+	PB1				TIM3_CH4 = PWM_OUT_DIM6
  */
 
 void initPwmTimer(void)
 {
 	// fclk = 250 MHz
-
-	RCC->APB1LENR |= RCC_APB1LENR_TIM3EN;				// povoleni hodin timeru 2
-	TIM3->CCR1 = 1000;			// strida chan1
-	TIM3->CCR2 = 1000;			// strida chan2
-	TIM3->CCR3 = 1000;			// strida chan3
-	TIM3->CCR4 = 1000;			// strida chan4
-
 	PWM_Total_Period = PWM_MAXIMUM_PERIOD_VALUE;
+
+	// TIM2 - for DIM1 + DIM2 + DIM3 + DIM4
+	RCC->APB1LENR |= RCC_APB1LENR_TIM2EN;				// povoleni hodin timeru 2
+	TIM2->CCR1 = 1000;			// strida chan1
+	TIM2->CCR2 = 1000;			// strida chan2
+	TIM2->CCR3 = 1000;			// strida chan3
+	TIM2->CCR4 = 1000;			// strida chan4
+
+	TIM2->PSC = 1;		 	// Set prescaler to PWM frequency 500 Hz
+	TIM2->ARR = PWM_Total_Period;			// perioda
+	TIM2->CCMR1 = 0x6868;		// mod PWM
+	TIM2->CCMR2 = 0x6868;		// mod PWM
+
+	TIM2->CCER =	TIM_CCER_CC4E |		// OUTPUT ENABLE
+//					TIM_CCER_CC4P |		// POLARITY ACTIVE LOW
+					TIM_CCER_CC3E |		// OUTPUT ENABLE
+//					TIM_CCER_CC3P |		// POLARITY ACTIVE LOW
+					TIM_CCER_CC2E |		// OUTPUT ENABLE
+//					TIM_CCER_CC2P |		// POLARITY ACTIVE LOW
+					TIM_CCER_CC1E |		// OUTPUT ENABLE
+//					TIM_CCER_CC1P |		// POLARITY ACTIVE LOW
+					0;
+	TIM2->CR1 = TIM_CR1_CEN + TIM_CR1_ARPE;			// start timer
+
+	// TIM3 - for DIM5 + DIM6
+	RCC->APB1LENR |= RCC_APB1LENR_TIM3EN;				// povoleni hodin timeru 2
+	TIM3->CCR3 = 0;			// strida chan3
+	TIM3->CCR4 = 0;			// strida chan4
+
 	TIM3->PSC = 1;		 	// Set prescaler to PWM frequency 500 Hz
 	TIM3->ARR = PWM_Total_Period;			// perioda
 	TIM3->CCMR1 = 0x6868;		// mod PWM
 	TIM3->CCMR2 = 0x6868;		// mod PWM
 
 	TIM3->CCER =	TIM_CCER_CC4E |		// OUTPUT ENABLE
-					TIM_CCER_CC4P |		// POLARITY ACTIVE LOW
+//					TIM_CCER_CC4P |		// POLARITY ACTIVE LOW
 					TIM_CCER_CC3E |
-					TIM_CCER_CC3P |
-					TIM_CCER_CC2E |
-					TIM_CCER_CC2P |
-					TIM_CCER_CC1E |
-					TIM_CCER_CC1P;
+//					TIM_CCER_CC3P |
+					0;
 	TIM3->CR1 = TIM_CR1_CEN + TIM_CR1_ARPE;			// start timer
 }
 
@@ -227,10 +362,10 @@ void initVariables(void)
 	RDM_Identifiing_Device =
 	DimmersSetupItemIndex = 0;
 
-	SET_PWM_DUTY_FOR_DIM1(0);
-	SET_PWM_DUTY_FOR_DIM2(0);
-	SET_PWM_DUTY_FOR_DIM3(0);
-	SET_PWM_DUTY_FOR_DIM4(0);
+//	SET_PWM_DUTY_FOR_DIM1(0);
+//	SET_PWM_DUTY_FOR_DIM2(0);
+//	SET_PWM_DUTY_FOR_DIM3(0);
+//	SET_PWM_DUTY_FOR_DIM4(0);
 
 	memcpy(&UnitSettings,	 	&FLASH_UnitSettings, 	sizeof(UnitSettings));
 	memcpy(&RdmSetup, 			&FLASH_RdmSetup,	 	sizeof(RdmSetup));

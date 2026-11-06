@@ -11,7 +11,12 @@
 #include <dc5_RdmDef.h>
 #include <dc5_Rdm.h>
 #ifdef DEVICE_CAN_BE_CALIBRATED
+#ifdef COMPILATION_FOR__DLL
+#include <dc5_DLL_IntensityCal.h>
+#endif
+#ifdef COMPILATION_FOR__DSL
 #include <dc5_DSL_IntensityCal.h>
+#endif
 #endif
 
 unsigned int					Flash_Address_To_Write_To;
@@ -69,7 +74,7 @@ void Flash_Save_To_Flash(void)
 			src = (unsigned int *)&UnitSettings;
 			datacnt = sizeof(UnitSettings);
 			break;
-#ifdef DEVICE_CAN_BE_CALIBRATED
+#ifdef DEVICE_CAN_BE_CALIBRATED______rework_it
 	case WRITE_TO_FLASH__CALIBRATION_DATA:
 			src = (unsigned int *)&FlashWrBuf;
 			datacnt = FLASH_CALIBRATION_ARR_SIZE;

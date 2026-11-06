@@ -18,11 +18,19 @@
 #define HARDWARE_ID_DC5					0x0DC50000
 
 //#define HARDWARE_VERSION_H00A
-//#define HARDWARE_VERSION_H01A			// OLED Display SSD1306
-//#define HARDWARE_VERSION_H01B			// OLED Display SH1106
-//#define HARDWARE_VERSION_H01C			// OLED Display SSD1306 s predelanym HW pin BS0 na GND
-#define HARDWARE_VERSION_H02A			// OLED Display SSD1306
+//#define HARDWARE_VERSION_H01A				// OLED Display SSD1306
+//#define HARDWARE_VERSION_H01B				// OLED Display SH1106
+//#define HARDWARE_VERSION_H01C				// OLED Display SSD1306 s predelanym HW pin BS0 na GND
+//#define HARDWARE_VERSION_H02A				// OLED Display SSD1306
+#define HARDWARE_VERSION_DC7H00A			// DC7
 
+#ifdef  HARDWARE_VERSION_DC7H00A
+#define DISPLAY_CTRL_4WIRE_SPI
+#define DC5_HW_VERSION					"H700A"
+#define DC5_HW_VERSION_HEX				0x700A
+#define DISPLAY_CONTROLLER_SSD1306
+#define HARDWARE_TYPE__DC7
+#endif
 #ifdef  HARDWARE_VERSION_H02A
 #define DISPLAY_CTRL_4WIRE_SPI
 #define DC5_HW_VERSION					"H502A"
@@ -81,7 +89,7 @@
 #include "dc5_DSL_Globals.h"
 #endif
 #ifdef COMPILATION_FOR__DLL
-#include "dc4_DLL_Globals.h"
+#include "dc5_DLL_Globals.h"
 #endif
 
 /**************************************************************************************************
@@ -103,9 +111,15 @@
 #define SYSTICK_TIMER_FREQUENCY_HZ		2000			// 500 us loop
 #define TASK_HANDLE_FREQUENCY(hz)		(SYSTICK_TIMER_FREQUENCY_HZ/hz)
 
+#ifdef HARDWARE_TYPE__DC7
+#define LED_DMX_ON					(GPIOH->BSRR = GPIO_BSRR_BR1)
+#define LED_DMX_OFF					(GPIOH->BSRR = GPIO_BSRR_BS1)
+#define LED_DMX_TGL					(GPIOH->ODR ^= GPIO_ODR_1)
+#else
 #define LED_DMX_ON					(GPIOA->BSRR = GPIO_BSRR_BR2)
 #define LED_DMX_OFF					(GPIOA->BSRR = GPIO_BSRR_BS2)
 #define LED_DMX_TGL					(GPIOA->ODR ^= GPIO_ODR_6)
+#endif
 #define DMX_XLR_DIRECTION_TX		(GPIOA->ODR & GPIO_ODR_OD8)
 #define DMX_XLR_DIR_RECEIVE			(GPIOA->BSRR = GPIO_BSRR_BR8)
 #define DMX_XLR_DIR_TRANSMIT		(GPIOA->BSRR = GPIO_BSRR_BS8)
@@ -124,14 +138,15 @@
 #define LED_DEBUG_D6_ON				(GPIOH->BSRR = GPIO_BSRR_BR0)
 #define LED_DEBUG_D6_OFF			(GPIOH->BSRR = GPIO_BSRR_BS0)
 #define LED_DEBUG_D6_TGL			(GPIOH->ODR ^= GPIO_ODR_OD0)
+#ifndef HARDWARE_TYPE__DC7
 #define LED_DEBUG_D7_ON				(GPIOH->BSRR = GPIO_BSRR_BR12)
 #define LED_DEBUG_D7_OFF			(GPIOH->BSRR = GPIO_BSRR_BS12)
 #define LED_DEBUG_D7_TGL			(GPIOH->ODR ^= GPIO_ODR_OD1)
-
-#define SET_PWM_DUTY_FOR_DIM1(x)		TIM3->CCR4 = x
-#define SET_PWM_DUTY_FOR_DIM2(x)		TIM3->CCR3 = x
-#define SET_PWM_DUTY_FOR_DIM3(x)		TIM3->CCR2 = x
-#define SET_PWM_DUTY_FOR_DIM4(x)		TIM3->CCR1 = x
+#endif
+//#define SET_PWM_DUTY_FOR_DIM1(x)		TIM3->CCR4 = x
+//#define SET_PWM_DUTY_FOR_DIM2(x)		TIM3->CCR3 = x
+//#define SET_PWM_DUTY_FOR_DIM3(x)		TIM3->CCR2 = x
+//#define SET_PWM_DUTY_FOR_DIM4(x)		TIM3->CCR1 = x
 #define PWM_MAXIMUM_PERIOD_VALUE		64000
 #define PWM_MAXIMUM_PERIOD_VALUE_20kHz	12000
 #define REC_DMX_BUFFER_SIZE	513

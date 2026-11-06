@@ -18,7 +18,12 @@
 #include "dc5_Boot_Glob.h"
 #include "dc5_Display.h"
 #ifdef DEVICE_CAN_BE_CALIBRATED
+#ifdef COMPILATION_FOR__DLL
+#include <dc5_DLL_IntensityCal.h>
+#endif
+#ifdef COMPILATION_FOR__DSL
 #include <dc5_DSL_IntensityCal.h>
+#endif
 #endif
 
 /* Global variables */
