@@ -2,7 +2,7 @@
 
 Bare-metal firmware (CMSIS only, no HAL) for STM32H503CBTx (Cortex-M33, 128K flash / 32K RAM). Project of DC5 lighting-control device (DMX/RDM, buttons, OLED display, WiFi-CRMX). Developed in VS Code; originally an STM32CubeIDE project.
 
-The user communicates in Czech — respond in Czech. Keep code comments in English.
+The user communicates in Czech — respond in Czech and use informal address (tykání). Keep code comments in English.
 
 ## Architecture
 
