@@ -1,0 +1,60 @@
+{
+  "version": 4,
+  "env": {
+    "commonIncludes": [
+      "${workspaceFolder}/Inc",
+      "${workspaceFolder}/Inc/Bootloader",
+      "${workspaceFolder}/Drivers/CMSIS/Device/ST/STM32H5xx/Include",
+      "${workspaceFolder}/Drivers/CMSIS/Include"
+    ],
+    "commonDefines": [
+      "DEBUG",
+      "STM32H503xx"
+    ],
+    "compilerArgs": [
+      "-mcpu=cortex-m33",
+      "-mthumb",
+      "-mfpu=fpv5-sp-d16",
+      "-mfloat-abi=hard",
+      "--specs=nano.specs"
+    ]
+  },
+  "configurations": [
+    {
+      "name": "DLL",
+      "compilerPath": "C:/ST/STM32CubeCLT_1.22.0/GNU-tools-for-STM32/bin/arm-none-eabi-gcc.exe",
+      "compilerArgs": ["${compilerArgs}"],
+      "cStandard": "gnu11",
+      "intelliSenseMode": "gcc-arm",
+      "includePath": ["${commonIncludes}", "${workspaceFolder}/Inc/DLL"],
+      "defines": ["${commonDefines}", "COMPILATION_FOR__DLL"]
+    },
+    {
+      "name": "DSL",
+      "compilerPath": "C:/ST/STM32CubeCLT_1.22.0/GNU-tools-for-STM32/bin/arm-none-eabi-gcc.exe",
+      "compilerArgs": ["${compilerArgs}"],
+      "cStandard": "gnu11",
+      "intelliSenseMode": "gcc-arm",
+      "includePath": ["${commonIncludes}", "${workspaceFolder}/Inc/DSL"],
+      "defines": ["${commonDefines}", "COMPILATION_FOR__DSL"]
+    },
+    {
+      "name": "DWL",
+      "compilerPath": "C:/ST/STM32CubeCLT_1.22.0/GNU-tools-for-STM32/bin/arm-none-eabi-gcc.exe",
+      "compilerArgs": ["${compilerArgs}"],
+      "cStandard": "gnu11",
+      "intelliSenseMode": "gcc-arm",
+      "includePath": ["${commonIncludes}", "${workspaceFolder}/Inc/DWL"],
+      "defines": ["${commonDefines}", "COMPILATION_FOR__DWL"]
+    },
+    {
+      "name": "SPL",
+      "compilerPath": "C:/ST/STM32CubeCLT_1.22.0/GNU-tools-for-STM32/bin/arm-none-eabi-gcc.exe",
+      "compilerArgs": ["${compilerArgs}"],
+      "cStandard": "gnu11",
+      "intelliSenseMode": "gcc-arm",
+      "includePath": ["${commonIncludes}", "${workspaceFolder}/Inc/SPL"],
+      "defines": ["${commonDefines}", "COMPILATION_FOR__SPL"]
+    }
+  ]
+}

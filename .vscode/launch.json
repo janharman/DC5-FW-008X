@@ -1,0 +1,39 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug DLL",
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}/Debug_DLL/DC5F008X.elf",
+      "request": "launch",
+      "type": "cortex-debug",
+      "servertype": "stlink",
+      "device": "STM32H503xx",
+      "interface": "swd",
+      "runToEntryPoint": "main",
+      "preLaunchTask": "Build Debug DLL",
+      "serverpath": "C:/ST/STM32CubeCLT_1.22.0/STLink-gdb-server/bin/ST-LINK_gdbserver.exe",
+      "stm32cubeprogrammer": "C:/ST/STM32CubeCLT_1.22.0/STM32CubeProgrammer/bin",
+      "armToolchainPath": "C:/ST/STM32CubeCLT_1.22.0/GNU-tools-for-STM32/bin",
+      "serverArgs": ["-m", "1"],
+      "svdFile": "C:/ST/STM32CubeCLT_1.22.0/STMicroelectronics_CMSIS_SVD/STM32H503.svd"
+    },
+    {
+      "name": "Release DLL",
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}/Release_DLL/DC5F008X.elf",
+      "request": "launch",
+      "type": "cortex-debug",
+      "servertype": "stlink",
+      "device": "STM32H503xx",
+      "interface": "swd",
+      "runToEntryPoint": "main",
+      "preLaunchTask": "Build Release DLL",
+      "serverpath": "C:/ST/STM32CubeCLT_1.22.0/STLink-gdb-server/bin/ST-LINK_gdbserver.exe",
+      "stm32cubeprogrammer": "C:/ST/STM32CubeCLT_1.22.0/STM32CubeProgrammer/bin",
+      "armToolchainPath": "C:/ST/STM32CubeCLT_1.22.0/GNU-tools-for-STM32/bin",
+      "serverArgs": ["-m", "1"],
+      "svdFile": "C:/ST/STM32CubeCLT_1.22.0/STMicroelectronics_CMSIS_SVD/STM32H503.svd"
+    }
+  ]
+}
