@@ -94,7 +94,7 @@ void TimedProcessData(void)
 		DMX_Is_Present &= ~DMX_PR_CRMX;
 
 #ifdef COMPILATION_FOR__DLL
-	if (UnitSettings.CtrlChEnabled) _6th_channel_ctrl();
+	if (UnitSettings.CtrlMode) _6th_channel_ctrl();
 #endif
 }
 

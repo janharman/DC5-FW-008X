@@ -205,6 +205,11 @@ void Show_DisplayItem_OnScreen(const TDisplayItemStruct * it)
 	case DIT_CHROMACITY_BAR:
 		Draw_Chromacity_Bar(refval, it->y, it->x, it->w, it->h);
 		break;
+	case DIT_MENU_ITEM_D:
+		break;
+	case DIT_CTRL_MODE:
+		Show_Bold_String(CtrlMode[refval], it->y, it->x, it->w);
+		break;
 // ******************** FIXED DISPLAY ITEMS *****************************************************
 	case FDIT_MISSEDED:
 		break;
@@ -330,6 +335,21 @@ void Display_Screen_Background(int bkgd)
 	};
 }
 
+void _on_Screen_Enter(void)
+{
+	if (Actual_Screen_Number == DISP_NR_MAIN_SCREEN)
+	{
+		if (Displayed_Screen_Number == DISP_NR_LOGO)
+		{
+			if (!ServiceModeActive)
+			{
+				if (UnitSettings.CtrlMode >= (NUM_OF_CTRL_MODES-1))
+					UnitSettings.CtrlMode = 0;
+			}
+		}
+	}
+}
+
 /* Global Functions */
 
 // Refreshing all display content according to display content variables
@@ -398,6 +418,7 @@ void Refresh_Display_Content(void)
 
 	if (Displayed_Screen_Number != Actual_Screen_Number)
 	{
+			_on_Screen_Enter();
 			if (Displayed_Screen_Number == DISP_NR_BLACK_OUT) OLED_Init_E();
 			Display_Screen_Background(Actual_Screen_Number);
 			Displayed_Screen_Number = Actual_Screen_Number;

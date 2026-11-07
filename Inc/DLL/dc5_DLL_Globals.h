@@ -28,7 +28,7 @@
 
 /************ END OF COMPILATIONS *******************/
 
-#define MAX_USED_DMX_CHANNELS			6
+#define MAX_USED_DMX_CHANNELS			7
 #define MAX_USED_DIMMING_CHANNELS		5
 #define DMX_XLR_BUFFER_SIZE				8		// must be 8 due to copy 2 integers (last 2 bytes are not used)
 #define NUMBER_OF_CCT_VALUES			3

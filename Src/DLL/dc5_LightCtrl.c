@@ -382,10 +382,23 @@ void Process_All_Sources(void)
 	RGBWI_htp_value[4] = 0;	// To set Intensity to 0 is enough
 }
 
+void _process_service__DMX_Source(void)
+{
+	int i;
+	for (i=0;i<MAX_USED_DMX_CHANNELS;i++)	// 7 channels
+		RGBWI_htp_value[i] = DMX_XLR_Value[i];
+
+}
+
 /* 10 ms */
 
 void Light_Control(void)
 {
+	if (UnitSettings.CtrlMode == CTRL_MODE__7CH_SVC)	// Service Control Red Green Blue Amber PhotoRed RoyalBlue [RGBAPY]
+	{
+		_process_service__DMX_Source();
+	}
+	else
 	if (!CALIBRATION_PROCESS)
 	{
 			Process_All_Sources();								// dmx --> HTP --> RGBWI_htp_value

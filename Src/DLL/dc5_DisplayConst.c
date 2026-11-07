@@ -117,7 +117,7 @@ const TDisplayItemStruct DisplayFixedBackgroundItems[DISP_IDX_BKGD_LAST_EMPTY_PO
 //--------------------------------------------------------------------------------------------
 // 10 SERVICE - ADVANCED SETUP						x		y		w 		h
 //--------------------------------------------------------------------------------------------
-	{DIT_MENU_ITEM_N,	"CTRL Ch.(6ch)",			0,		4,		13,		0		},
+	{DIT_MENU_ITEM_N,	"CTRL Mode",				0,		4,		9,		0		},
 #ifdef FAN_MENU_IS_INCLUDED
 	{DIT_MENU_ITEM_N,	"Fan Mod",					0,		6,		7,		0		},
 #endif
@@ -193,6 +193,17 @@ const TDisplayItemStruct DisplayFixedBackgroundItems[DISP_IDX_BKGD_LAST_EMPTY_PO
 	{FDIT_SM_CHAR,		"G:",						0,		7,		2,		0		},
 	{FDIT_SM_CHAR,		"B:",						70,		5,		2,		0		},
 	{FDIT_SM_CHAR,		"W:",						70,		7,		2,		0		},
+//--------------------------------------------------------------------------------------------
+//  17	SERVICE DATA - 7 CHANNEL MODE				x		y		w 		h
+//--------------------------------------------------------------------------------------------
+	{FDIT_VERT_LINE,	0,							0,		0,		0xFF,	0		},
+	{FDIT_SM_CHAR,		"7 Channel Service Inf",	1,		0,		21+IT_INVERSE,		0		},
+	{FDIT_SM_CHAR,		"R",						0,		2,		1,		0		},
+	{FDIT_SM_CHAR,		"G",						0,		3,		1,		0		},
+	{FDIT_SM_CHAR,		"B",						0,		4,		1,		0		},
+	{FDIT_SM_CHAR,		"A",						0,		5,		4,		0		},
+	{FDIT_SM_CHAR,		"D",						0,		6,		4,		0		},
+	{FDIT_SM_CHAR,		"Y",						0,		7,		3,		0		},
 };
 
 const TDisplayItemPointers DisplayFixedItemsPtr[DISP_MAX_SCREEN_NR+1] = {
@@ -213,6 +224,7 @@ const TDisplayItemPointers DisplayFixedItemsPtr[DISP_MAX_SCREEN_NR+1] = {
 	{DISP_IDX_BKGD_14_ABOUT2,			DISP_LEN_BKGD_14_ABOUT2},
 	{DISP_IDX_BKGD_15_WIFI_CRMX_MORE,	DISP_LEN_BKGD_15_WIFI_CRMX_MORE},
 	{DISP_IDX_BKGD_16_CCT_CALIBRATION,	DISP_LEN_BKGD_16_CCT_CALIBRATION},
+	{DISP_IDX_BKGD_17_SERVICE_DATA_7CH,	DISP_LEN_BKGD_17_SERVICE_DATA_7CH},
 };
 
 //=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -288,7 +300,7 @@ const TDisplayItemStruct DisplayRefreshItems[DISP_REFRESH_ITEM_NR] =
 //	10	ADVANCED SETUP										x		y		w		h
 //-----------------------------------------------------------------------------------------------------------
 	{DIT_INVERSE_MENU,		&EditableItemValue,				__SVC_ADVANCED_MENU_ITEMS,	DISP_IDX_BKGD_10_SVC_ADVANCED_SET,	0,		0		},
-	{DIT_ICON_16_X_16_I,	&UnitSettings.CtrlChEnabled,	112,	4,		ICON_CLR_BOX,		ICON_CHK_BOX	},
+	{DIT_CTRL_MODE,			&UnitSettings.CtrlMode,			78,		4,		5,		2		},
 #ifdef FAN_MENU_IS_INCLUDED
 	{DIT_FAN_MODE,			&UnitSettings.FanMode,			78,		6,		5,		2		},
 	{DIT_SMALL_NUMBER,		&Display_fan_output,			60,		7,		3,		0		},
@@ -352,6 +364,32 @@ const TDisplayItemStruct DisplayRefreshItems[DISP_REFRESH_ITEM_NR] =
 	{DIT_NORMAL_NUMBER,		&DispChannelOutput[1],			12,		6,		5,		0		},
 	{DIT_NORMAL_NUMBER,		&DispChannelOutput[2],			82,		4,		5,		0		},
 	{DIT_NORMAL_NUMBER,		&DispChannelOutput[3],			82,		6,		5,		0		},
+//-----------------------------------------------------------------------------------------------------------
+//	17	SERVICE DATA - 7 Ch Mode	* Origin				x		y		w		h
+//-----------------------------------------------------------------------------------------------------------
+//	{DIT_P_SM_CHAR,			&SvcDataTxt,					0,		1,		1,		0		},
+//	{DIT_SMALL_NUMBER,		&DispChannelValue[0],			8,		1,		5,		0		},
+//	{DIT_SMALL_NUMBER,		&DispChannelValue[1],			38,		1,		5,		0		},
+//	{DIT_SMALL_NUMBER,		&DispChannelValue[2],			68,		1,		5,		0		},
+//	{DIT_SMALL_NUMBER,		&DispChannelValue[3],			98,		1,		5,		0		},
+//	{DIT_SMALL_NUMBER,		&Disp_RGBW_Normal_Sq[0],		8,		2,		5,		0		},
+//	{DIT_SMALL_NUMBER,		&Disp_RGBW_Normal_Sq[1],		38,		2,		5,		0		},
+//	{DIT_SMALL_NUMBER,		&Disp_RGBW_Normal_Sq[2],		68,		2,		5,		0		},
+//	{DIT_SMALL_NUMBER,		&Disp_RGBW_Normal_Sq[3],		98,		2,		5,		0		},
+	{DIT_SMALL_NUMBER,		&Disp_RGBW_color_booster[0],	8,		3,		5,		0		},
+	{DIT_SMALL_NUMBER,		&Disp_RGBW_color_booster[1],	38,		3,		5,		0		},
+	{DIT_SMALL_NUMBER,		&Disp_RGBW_color_booster[2],	68,		3,		5,		0		},
+	{DIT_SMALL_NUMBER,		&Disp_RGBW_color_booster[3],	98,		3,		5,		0		},
+//	{DIT_SMALL_NUMBER,		&DispChannelOutput[0],			8,		4,		5,		0		},
+//	{DIT_SMALL_NUMBER,		&DispChannelOutput[1],			38,		4,		5,		0		},
+//	{DIT_SMALL_NUMBER,		&DispChannelOutput[2],			68,		4,		5,		0		},
+//	{DIT_SMALL_NUMBER,		&DispChannelOutput[3],			98,		4,		5,		0		},
+//	{DIT_SMALL_NUMBER,		&CpuTemperature,				30,		5,		4,		0		},
+//	{DIT_SMALL_NUMBER,		&CpuTemperature/*ExternalTempereture*/,			30,		6,		4,		0		},
+//	{DIT_SMALL_NUMBER,		&CpuVdd,						104,	5,		4,		0		},
+//	{DIT_SMALL_NUMBER,		&DisplayTempDiff25,				92,		6,		6,		0		},
+//	{DIT_SMALL_NUMBER,		&TotalPowerBeforeSharingX10,	30,		7,		4,		0		},
+//	{DIT_SMALL_NUMBER,		&DispPowerCorrection,			60,		7,		4,		0		},
 };
 
 const TDisplayItemPointers DisplayRefreshItemsPtr[DISP_MAX_SCREEN_NR+1] = {
@@ -372,6 +410,7 @@ const TDisplayItemPointers DisplayRefreshItemsPtr[DISP_MAX_SCREEN_NR+1] = {
 		{REF_SCR_14_IDX,	REF_SCR_14_LEN},
 		{REF_SCR_15_IDX,	REF_SCR_15_LEN},
 		{REF_SCR_16_IDX,	REF_SCR_16_LEN},
+		{REF_SCR_17_IDX,	REF_SCR_17_LEN},
 };
 
 // ---
@@ -394,7 +433,7 @@ const TButtonEnterAction ButtonEnterAction[NUM_OF_BUTTON_ENTER_ACTIONS] =
 		{BEA_ON_OFF_VARIABLE,							&UnitSettings.ManualMode},
 		{BEA_DISPLAY_SCREEN,							(void*)DISP_NR_MANUAL_LEVELS},
 // 08 SERVICE ADVANCED SETUP (10)
-		{BEA_ON_OFF_VARIABLE,							&UnitSettings.CtrlChEnabled},
+		{BEA_INC_ITEM_OR_ROLL_SVC+NUM_OF_CTRL_MODES,	&UnitSettings.CtrlMode},		// If not in service, max num is -1
 		{BEA_INC_ITEM_OR_ROLL+NUM_OF_FAN_MODES,			&UnitSettings.FanMode},			// ignored if FAN menu is not included
 };
 
@@ -541,7 +580,7 @@ const TDisplayButtonsFnc		DisplayButtonsFunc[DISP_MAX_SCREEN_NR+1] =
 	/* Escape	*/	DISP_NR_SERVICE_MENU,
 	/* Down		*/	0,
 	/* Up		*/	3,
-	/* Enter	*/	DISP_NR_MAIN_SCREEN
+	/* Enter	*/	DISP_NR_SERVICE_DATA_7CH
 	},
 	// 13 ABOUT
 	{
@@ -582,6 +621,16 @@ const TDisplayButtonsFnc		DisplayButtonsFunc[DISP_MAX_SCREEN_NR+1] =
 	/* Down		*/	DISP_NR_CCT_CALIBRATION,
 	/* Up		*/	DISP_NR_CCT_CALIBRATION,
 	/* Enter	*/	DISP_NR_CCT_CALIBRATION
+	},
+	// 17	SERVICE DATA - 7 CHANNEL MODE
+	{
+	/* Timeout  */	TOT(600000), // 10 minut
+	/* Edit Var */	&DispChannelValType,
+	/* Type     */	BTN_ESC_CHANGE_DISPLAY | BTN_DN_CHANGE_VARIABLE | BTN_UP_CHANGE_VARIABLE | BTN_ENT_CHANGE_DISPLAY | DTP_ALWAYS_STORE_VAR_TO_RAM,
+	/* Escape	*/	DISP_NR_SERVICE_MENU,
+	/* Down		*/	0,
+	/* Up		*/	3,
+	/* Enter	*/	DISP_NR_SERVICE_DATA
 	},
 };
 

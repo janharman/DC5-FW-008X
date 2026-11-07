@@ -58,6 +58,7 @@ void Store_Editable_Value_Back_To_Variable(unsigned int * var)
 void Decode_MenuEnterAction(unsigned int ent_act_idx)
 {
 	const TButtonEnterAction  * bea = &ButtonEnterAction[ent_act_idx];
+	int cnt;
 
 	switch ((bea->BtnActionType & 0x0f000000))
 	{
@@ -70,7 +71,6 @@ void Decode_MenuEnterAction(unsigned int ent_act_idx)
 	case BEA_INC_ITEM_OR_ROLL:	// toto je tady jen pro CCT, takze to primo pouzivam
 			(*bea->VarRef)++;
 			if (*bea->VarRef >= (bea->BtnActionType & 0xFF)) *bea->VarRef = 0;
-
 			break;
 	case BEA_DISPLAY_SCR_ON_COND:
 			if (*bea->VarRef)
@@ -83,6 +83,12 @@ void Decode_MenuEnterAction(unsigned int ent_act_idx)
 				bea = &ButtonEnterAction[ent_act_idx+ (bea->BtnActionType & 0xFF)];
 				*bea->VarRef = 0;
 			}
+			break;
+	case BEA_INC_ITEM_OR_ROLL_SVC:	// if not in service, nuber is -1
+			(*bea->VarRef)++;
+			cnt = bea->BtnActionType & 0xFF;
+			if (!ServiceModeActive) cnt--;
+			if (*bea->VarRef >= cnt) *bea->VarRef = 0;
 			break;
 	}
 	SaveSetupParametersToFLASH(WRITE_TO_FLASH__UNIT_SETTINGS, bea->VarRef);

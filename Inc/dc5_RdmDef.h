@@ -106,7 +106,7 @@ extern const TParameterDescription 			ParamDescriptor[NUM_OF_MANUFACTURER_SPECIF
 #define RDM_DEVICE_DEFAULT_LABEL			"Fixture-" RDM_DEVICE_MODEL_DESCRIPTION "-" STR(RDM_DEVICE_DEFAULT_SERIAL_NR)
 #define	RDM_DEVICE_MODEL_ID					0xD003			// as it is DLL
 #define	DMX_MODE_NUMBER_OF_MODES			2
-#define	DMX_MODE							UnitSettings.CtrlChEnabled+1
+#define	DMX_MODE							UnitSettings.CtrlMode+1
 #define RDM_SENSOR_COUNT					3
 #define RDM_DMX512_FOOTPRINT				6
 #define NUM_OF_MANUFACTURER_SPECIFIC_IDS	(9+MANUF_SPEC_PID_FAN_MENU)

@@ -73,8 +73,9 @@ unsigned int				WritingToFlashError;
 // WIFI CRMX
 TWifiCrmx					Wifi;
 
-// Fan
+// Fan + Ctrl
 const char					FanMode[NUM_OF_FAN_MODES][8] = {"  Off", "MinFx", "  Min", " Auto"};
+const char					CtrlMode[NUM_OF_CTRL_MODES][8] = {"  5Ch", "  6Ch", "7cSvc"};
 
 // DEBUG
 int 						GlobalDebug[8];

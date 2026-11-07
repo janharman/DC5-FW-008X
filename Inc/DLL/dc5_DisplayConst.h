@@ -69,6 +69,7 @@ typedef struct
 #define BEA_INC_ITEM_OR_ROLL			0x02000000		// LSB = max number
 #define BEA_DISPLAY_SCR_ON_COND			0x03000000
 #define BEA_ON_OFF_VARIABLE_OFF_OTH		0x04000000		// off variable [on index] if main variable is off
+#define BEA_INC_ITEM_OR_ROLL_SVC		0x05000000		// LSB = max number. If not in service, max number is -1
 
 typedef struct
 {
@@ -118,6 +119,7 @@ typedef struct
 #define DIT_CHAR_IF_VAR			22
 #define DIT_CHROMACITY_BAR		23
 #define DIT_MENU_ITEM_D			24
+#define DIT_CTRL_MODE			25
 
 #define DIT_SKIP_ITEMS_IF_ZERO	50
 #define DIT_SKIP_ITEMS_IF_ONE	51
@@ -201,8 +203,10 @@ typedef struct
 #define DISP_LEN_BKGD_15_WIFI_CRMX_MORE		5
 #define DISP_IDX_BKGD_16_CCT_CALIBRATION	DISP_IDX_BKGD_15_WIFI_CRMX_MORE+DISP_LEN_BKGD_15_WIFI_CRMX_MORE
 #define DISP_LEN_BKGD_16_CCT_CALIBRATION	5
+#define DISP_IDX_BKGD_17_SERVICE_DATA_7CH	DISP_IDX_BKGD_16_CCT_CALIBRATION+DISP_LEN_BKGD_16_CCT_CALIBRATION
+#define DISP_LEN_BKGD_17_SERVICE_DATA_7CH	8
 
-#define DISP_IDX_BKGD_LAST_EMPTY_POS		DISP_IDX_BKGD_16_CCT_CALIBRATION + DISP_LEN_BKGD_16_CCT_CALIBRATION
+#define DISP_IDX_BKGD_LAST_EMPTY_POS		DISP_IDX_BKGD_17_SERVICE_DATA_7CH + DISP_LEN_BKGD_17_SERVICE_DATA_7CH
 
 //-------------------------------------------------------------------------------------------------
 // Refreshable screens indexes
@@ -241,9 +245,11 @@ typedef struct
 #define REF_SCR_15_LEN			5
 #define REF_SCR_16_IDX			REF_SCR_15_IDX + REF_SCR_15_LEN
 #define REF_SCR_16_LEN			4
+#define REF_SCR_17_IDX			REF_SCR_16_IDX + REF_SCR_16_LEN
+#define REF_SCR_17_LEN			4
 
-#define DISP_MAX_SCREEN_NR					16
-#define DISP_REFRESH_ITEM_NR				REF_SCR_16_IDX+REF_SCR_16_LEN
+#define DISP_MAX_SCREEN_NR					17
+#define DISP_REFRESH_ITEM_NR				REF_SCR_17_IDX+REF_SCR_17_LEN
 
 // Display indexes
 #define DISP_NR_BLACK_OUT					0xFFFFFFFF
@@ -264,6 +270,7 @@ typedef struct
 #define DISP_NR_ABOUT2						14
 #define DISP_NR_SVC_WIFI_MORE				15
 #define DISP_NR_CCT_CALIBRATION				16
+#define DISP_NR_SERVICE_DATA_7CH			17
 #define NUM_OF_BUTTON_ENTER_ACTIONS			14
 
 extern const TDisplayItemStruct		DisplayFixedBackgroundItems[DISP_IDX_BKGD_LAST_EMPTY_POS];

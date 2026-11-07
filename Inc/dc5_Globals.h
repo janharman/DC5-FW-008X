@@ -269,7 +269,7 @@ typedef struct
 	unsigned int	OffDisplay;				// 	1	1	1
 	unsigned int	StroboEnabled;			// 	1	1	1
 	unsigned int	FanMode;				// 	1	1	1
-	unsigned int	CtrlChEnabled;			// 	-	-	1
+	unsigned int	CtrlMode;				// 	-	-	1
 	unsigned int	CCT;					// 	-	-	1
 	unsigned int	FadeTimeLvl;			// 	1	-	-
 	unsigned int	MinimumCalibration;		//	1	-	-
@@ -312,6 +312,11 @@ extern unsigned int					RDM_Identifiing_Device;		// If set, device is indentifii
 #define FADE_TIME_LEVELS			6
 #define NUM_OF_FAN_MODES			4
 extern const char					FanMode[NUM_OF_FAN_MODES][8];
+#define CTRL_MODE__5CH				0
+#define CTRL_MODE__6CH				1
+#define CTRL_MODE__7CH_SVC			2
+#define NUM_OF_CTRL_MODES			3
+extern const char					CtrlMode[NUM_OF_CTRL_MODES][8];	// Only DLL
 
 // FLASH_PAGE --> FLASH_WHRS
 extern const unsigned int			FLASH_WorkHours10min;

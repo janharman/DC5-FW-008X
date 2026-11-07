@@ -748,9 +748,9 @@ void Execute_SET_Command_Class(unsigned char * d, int msg_type)
 #endif
 #ifdef COMPILATION_FOR__DLL
 			x = d[3]-1;
-			if ((x != UnitSettings.CtrlChEnabled) && (x < 2))
+			if ((x != UnitSettings.CtrlMode) && (x < 2))
 			{
-				UnitSettings.CtrlChEnabled = x;
+				UnitSettings.CtrlMode = x;
 				SaveSetupParametersToFLASH(WRITE_TO_FLASH__UNIT_SETTINGS, 0);
 			}
 #endif
