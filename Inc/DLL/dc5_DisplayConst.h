@@ -154,15 +154,15 @@ typedef struct
 #define DNW_SRXM				0x02000000			// SHIFT RIGHT + MASK 0x000000FF
 
 #ifdef FAN_MENU_IS_INCLUDED
+#define __SVC_ADVANCED_MENU_ITEMS_CNT			5
+#define __SVC_ADVANCED_MENU_ITEM_MAX			2
+#define __SVC_ADVANCED_MENU_ITEMS				3
+#define __SVC_ADVANCED_MENU_REF_ITEMS			6
+#else
 #define __SVC_ADVANCED_MENU_ITEMS_CNT			4
 #define __SVC_ADVANCED_MENU_ITEM_MAX			1
 #define __SVC_ADVANCED_MENU_ITEMS				2
-#define __SVC_ADVANCED_MENU_REF_ITEMS			5
-#else
-#define __SVC_ADVANCED_MENU_ITEMS_CNT			3
-#define __SVC_ADVANCED_MENU_ITEM_MAX			0
-#define __SVC_ADVANCED_MENU_ITEMS				1
-#define __SVC_ADVANCED_MENU_REF_ITEMS			2
+#define __SVC_ADVANCED_MENU_REF_ITEMS			3
 #endif
 
 //-------------------------------------------------------------------------------------------------
@@ -246,7 +246,7 @@ typedef struct
 #define REF_SCR_16_IDX			REF_SCR_15_IDX + REF_SCR_15_LEN
 #define REF_SCR_16_LEN			4
 #define REF_SCR_17_IDX			REF_SCR_16_IDX + REF_SCR_16_LEN
-#define REF_SCR_17_LEN			4
+#define REF_SCR_17_LEN			6
 
 #define DISP_MAX_SCREEN_NR					17
 #define DISP_REFRESH_ITEM_NR				REF_SCR_17_IDX+REF_SCR_17_LEN

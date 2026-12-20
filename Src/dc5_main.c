@@ -71,19 +71,23 @@ int main(void)
 {
 	initClock();
 	resetDisplay();
+	LED_DEBUG_D6_OFF;
 	Task_EmptyAllTasks();
 	initPins();
 	initSPI3();							// for display
 	initSysTick();
+	LED_DEBUG_D6_ON;
 	initVariables();
 	initDisplay();
 	initPwmTimer();
 	initializationUartXLR();
 	initAdc();
 	Light_Control_Initialization();
+	LED_DEBUG_D6_OFF;
 	init_Wifi_CRMX();
 	Initialization_RDM();
 	Fan_Initialization();
+	LED_DEBUG_D6_ON;
 
 	/* TASK INITIALIZATION */
 	Task_Create_New(TASK_HANDLE_FREQUENCY(1),		TSK_TYPE_CYCLIC_TASK,		I_Am_Alive);

@@ -115,11 +115,11 @@ const TUnitSettings				FLASH_UnitSettings =
 	0,								// Off Display
 	0,								// Strobo Enabled
 	2,								// Fan Mode
-	0,								// CTRL Channel Enabled
+	2,								// CTRL Mode
 	0,								// CCT
 	4,								// FadeTimeLvl
 	100,							// Minimum Calibration	(DWL CALIBRATION_MINIMUM_VALUE)
-	1,								// Output20kHz
+	0,								// Output20kHz
 };
 
 // FLASH_PAGE --> FLASH_WHRS

@@ -7,8 +7,12 @@
       "${workspaceFolder}/Drivers/CMSIS/Device/ST/STM32H5xx/Include",
       "${workspaceFolder}/Drivers/CMSIS/Include"
     ],
-    "commonDefines": [
+    "debugDefines": [
+      "STM32H503xx",
       "DEBUG",
+      "DEBUG_MODE"
+    ],
+    "releaseDefines": [
       "STM32H503xx"
     ],
     "compilerArgs": [
@@ -21,40 +25,76 @@
   },
   "configurations": [
     {
-      "name": "DLL",
+      "name": "Debug_DLL",
       "compilerPath": "C:/ST/STM32CubeCLT_1.22.0/GNU-tools-for-STM32/bin/arm-none-eabi-gcc.exe",
       "compilerArgs": ["${compilerArgs}"],
       "cStandard": "gnu11",
       "intelliSenseMode": "gcc-arm",
       "includePath": ["${commonIncludes}", "${workspaceFolder}/Inc/DLL"],
-      "defines": ["${commonDefines}", "COMPILATION_FOR__DLL"]
+      "defines": ["${debugDefines}", "COMPILATION_FOR__DLL"]
     },
     {
-      "name": "DSL",
+      "name": "Debug_DSL",
       "compilerPath": "C:/ST/STM32CubeCLT_1.22.0/GNU-tools-for-STM32/bin/arm-none-eabi-gcc.exe",
       "compilerArgs": ["${compilerArgs}"],
       "cStandard": "gnu11",
       "intelliSenseMode": "gcc-arm",
       "includePath": ["${commonIncludes}", "${workspaceFolder}/Inc/DSL"],
-      "defines": ["${commonDefines}", "COMPILATION_FOR__DSL"]
+      "defines": ["${debugDefines}", "COMPILATION_FOR__DSL"]
     },
     {
-      "name": "DWL",
+      "name": "Debug_DWL",
       "compilerPath": "C:/ST/STM32CubeCLT_1.22.0/GNU-tools-for-STM32/bin/arm-none-eabi-gcc.exe",
       "compilerArgs": ["${compilerArgs}"],
       "cStandard": "gnu11",
       "intelliSenseMode": "gcc-arm",
       "includePath": ["${commonIncludes}", "${workspaceFolder}/Inc/DWL"],
-      "defines": ["${commonDefines}", "COMPILATION_FOR__DWL"]
+      "defines": ["${debugDefines}", "COMPILATION_FOR__DWL"]
     },
     {
-      "name": "SPL",
+      "name": "Debug_SPL",
       "compilerPath": "C:/ST/STM32CubeCLT_1.22.0/GNU-tools-for-STM32/bin/arm-none-eabi-gcc.exe",
       "compilerArgs": ["${compilerArgs}"],
       "cStandard": "gnu11",
       "intelliSenseMode": "gcc-arm",
       "includePath": ["${commonIncludes}", "${workspaceFolder}/Inc/SPL"],
-      "defines": ["${commonDefines}", "COMPILATION_FOR__SPL"]
+      "defines": ["${debugDefines}", "COMPILATION_FOR__SPL"]
+    },
+    {
+      "name": "Release_DLL",
+      "compilerPath": "C:/ST/STM32CubeCLT_1.22.0/GNU-tools-for-STM32/bin/arm-none-eabi-gcc.exe",
+      "compilerArgs": ["${compilerArgs}"],
+      "cStandard": "gnu11",
+      "intelliSenseMode": "gcc-arm",
+      "includePath": ["${commonIncludes}", "${workspaceFolder}/Inc/DLL"],
+      "defines": ["${releaseDefines}", "COMPILATION_FOR__DLL"]
+    },
+    {
+      "name": "Release_DSL",
+      "compilerPath": "C:/ST/STM32CubeCLT_1.22.0/GNU-tools-for-STM32/bin/arm-none-eabi-gcc.exe",
+      "compilerArgs": ["${compilerArgs}"],
+      "cStandard": "gnu11",
+      "intelliSenseMode": "gcc-arm",
+      "includePath": ["${commonIncludes}", "${workspaceFolder}/Inc/DSL"],
+      "defines": ["${releaseDefines}", "COMPILATION_FOR__DSL"]
+    },
+    {
+      "name": "Release_DWL",
+      "compilerPath": "C:/ST/STM32CubeCLT_1.22.0/GNU-tools-for-STM32/bin/arm-none-eabi-gcc.exe",
+      "compilerArgs": ["${compilerArgs}"],
+      "cStandard": "gnu11",
+      "intelliSenseMode": "gcc-arm",
+      "includePath": ["${commonIncludes}", "${workspaceFolder}/Inc/DWL"],
+      "defines": ["${releaseDefines}", "COMPILATION_FOR__DWL"]
+    },
+    {
+      "name": "Release_SPL",
+      "compilerPath": "C:/ST/STM32CubeCLT_1.22.0/GNU-tools-for-STM32/bin/arm-none-eabi-gcc.exe",
+      "compilerArgs": ["${compilerArgs}"],
+      "cStandard": "gnu11",
+      "intelliSenseMode": "gcc-arm",
+      "includePath": ["${commonIncludes}", "${workspaceFolder}/Inc/SPL"],
+      "defines": ["${releaseDefines}", "COMPILATION_FOR__SPL"]
     }
   ]
 }

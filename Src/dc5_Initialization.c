@@ -1,5 +1,5 @@
 /*
- * eil_Initialization.c
+ * dc5_Initialization.c
  *
  *  Created on: 18. 9. 2018
  *      Author: J�n Harman
@@ -8,9 +8,6 @@
 #include <string.h>
 #include "stm32h5xx.h"
 #include "dc5_Globals.h"
-//#include "stm32f3xx.h"
-//#include <dc4_Globals.h>
-//#include "dc4_Display.h"
 #include "dc5_RdmDef.h"
 
 void initClock()
@@ -23,20 +20,20 @@ void initClock()
 	while (READ_BIT(RCC->CR, RCC_CR_HSIRDY) == 0U){}
 
 	RCC->PLL1CFGR = RCC_PLL1CFGR_PLL1SRC_0 + (8 << RCC_PLL1CFGR_PLL1M_Pos);
-	RCC->PLL1FRACR = 0x1000 << 3;	// Fractional part of the N multiplicator
+	RCC->PLL1FRACR = 0;	// Fractional part of the N multiplicator
 	// PLL must be disabled (PLL1ON = 0 and PLL1RDY = 0)
-	RCC->PLL1DIVR = 123											// N
+	RCC->PLL1DIVR = 124											// N
 				  + (1 << RCC_PLL1DIVR_PLL1P_Pos)				// P
 				  + (9 << RCC_PLL1DIVR_PLL1Q_Pos)				// Q	500M/10=50M
 				  + (1 << RCC_PLL1DIVR_PLL1R_Pos)				// R
 				  ;
-	RCC->PLL1CFGR |= RCC_PLL1CFGR_PLL1FRACEN_Msk;
+	//RCC->PLL1CFGR |= RCC_PLL1CFGR_PLL1FRACEN_Msk;
 	RCC->PLL1CFGR |= RCC_PLL1CFGR_PLL1RGE_0;
 	RCC->PLL1CFGR |= RCC_PLL1CFGR_PLL1PEN | RCC_PLL1CFGR_PLL1QEN;
 	RCC->CR |= RCC_CR_PLL1ON;
 	while (READ_BIT(RCC->CR, RCC_CR_PLL1RDY) == 0U){}
 
-	FLASH->ACR = 0x15;	// FLASH LATENCY  + WRHIGHFREQ
+	FLASH->ACR = 0x25;	// FLASH LATENCY  + WRHIGHFREQ
 	RCC->CFGR1 = RCC_CFGR1_SW;
 	RCC->CFGR2 = (0b100 << RCC_CFGR2_PPRE2_Pos);	// APB2 PRESCALER -> rcc_pclk2 = rcc_hclk1 / 2 = 125 MHz
 }
@@ -310,7 +307,7 @@ void initPwmTimer(void)
 {
 	// fclk = 250 MHz
 	PWM_Total_Period = PWM_MAXIMUM_PERIOD_VALUE;
-
+#ifdef HARDWARE_TYPE__DC7
 	// TIM2 - for DIM1 + DIM2 + DIM3 + DIM4
 	RCC->APB1LENR |= RCC_APB1LENR_TIM2EN;				// povoleni hodin timeru 2
 	TIM2->CCR1 = 1000;			// strida chan1
@@ -318,8 +315,8 @@ void initPwmTimer(void)
 	TIM2->CCR3 = 1000;			// strida chan3
 	TIM2->CCR4 = 1000;			// strida chan4
 
-	TIM2->PSC = 1;		 	// Set prescaler to PWM frequency 500 Hz
-	TIM2->ARR = PWM_Total_Period;			// perioda
+	TIM2->PSC = 0;		 	// 250MHz/500000 -> PWM frequency 500 Hz
+	TIM2->ARR = PWM_TIM2_PERIOD_COUNTS - 1;	// perioda 500000 tiku (CCR = duty/2, 100% pri duty = 1000000)
 	TIM2->CCMR1 = 0x6868;		// mod PWM
 	TIM2->CCMR2 = 0x6868;		// mod PWM
 
@@ -332,15 +329,18 @@ void initPwmTimer(void)
 					TIM_CCER_CC1E |		// OUTPUT ENABLE
 //					TIM_CCER_CC1P |		// POLARITY ACTIVE LOW
 					0;
+	TIM2->EGR = TIM_EGR_UG;			// propsani PSC/ARR (preload) pred startem
+	TIM2->SR = 0;
 	TIM2->CR1 = TIM_CR1_CEN + TIM_CR1_ARPE;			// start timer
 
-	// TIM3 - for DIM5 + DIM6
-	RCC->APB1LENR |= RCC_APB1LENR_TIM3EN;				// povoleni hodin timeru 2
+	// TIM3 - for DIM5 + DIM6 (16bit timer + hardware dithering: 62500 x 16 = 1000000 levels, ~20bit)
+	RCC->APB1LENR |= RCC_APB1LENR_TIM3EN;				// povoleni hodin timeru 3
+	TIM3->CR1 = TIM_CR1_DITHEN;	// dithering (lze menit jen pri CEN=0)
 	TIM3->CCR3 = 0;			// strida chan3
 	TIM3->CCR4 = 0;			// strida chan4
 
-	TIM3->PSC = 1;		 	// Set prescaler to PWM frequency 500 Hz
-	TIM3->ARR = PWM_Total_Period;			// perioda
+	TIM3->PSC = 0;		 	// 250MHz/62500 -> PWM frequency 4 kHz
+	TIM3->ARR = PWM_TIM3_ARR_DITHER_4kHz;	// perioda 62500 tiku (dither format: integer<<4)
 	TIM3->CCMR1 = 0x6868;		// mod PWM
 	TIM3->CCMR2 = 0x6868;		// mod PWM
 
@@ -349,7 +349,34 @@ void initPwmTimer(void)
 					TIM_CCER_CC3E |
 //					TIM_CCER_CC3P |
 					0;
+	TIM3->EGR = TIM_EGR_UG;			// propsani PSC/ARR (preload) pred startem
+	TIM3->SR = 0;
+	TIM3->CR1 = TIM_CR1_CEN + TIM_CR1_ARPE + TIM_CR1_DITHEN;	// start timer
+#endif
+#ifdef HARDWARE_TYPE__DC5
+	// TIM3 - for DIM1 + DIM2 + DIM3 + DIM4
+	RCC->APB1LENR |= RCC_APB1LENR_TIM3EN;				// povoleni hodin timeru 3
+	TIM3->CCR1 = 1000;			// strida chan1
+	TIM3->CCR2 = 1000;			// strida chan2
+	TIM3->CCR3 = 1000;			// strida chan3
+	TIM3->CCR4 = 1000;			// strida chan4
+
+	TIM3->PSC = 1;		 	// 250MHz/2/62500 -> PWM frequency 2 kHz
+	TIM3->ARR = PWM_Total_Period;			// perioda
+	TIM3->CCMR1 = 0x6868;		// mod PWM
+	TIM3->CCMR2 = 0x6868;		// mod PWM
+
+	TIM3->CCER =	TIM_CCER_CC4E |		// OUTPUT ENABLE
+//					TIM_CCER_CC4P |		// POLARITY ACTIVE LOW
+					TIM_CCER_CC3E |		// OUTPUT ENABLE
+//					TIM_CCER_CC3P |		// POLARITY ACTIVE LOW
+					TIM_CCER_CC2E |		// OUTPUT ENABLE
+//					TIM_CCER_CC2P |		// POLARITY ACTIVE LOW
+					TIM_CCER_CC1E |		// OUTPUT ENABLE
+//					TIM_CCER_CC1P |		// POLARITY ACTIVE LOW
+					0;
 	TIM3->CR1 = TIM_CR1_CEN + TIM_CR1_ARPE;			// start timer
+#endif
 }
 
 void initVariables(void)

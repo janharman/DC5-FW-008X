@@ -1,36 +1,112 @@
 {
   "version": "2.0.0",
+  "options": {
+    "env": {
+      "PATH": "C:/ST/STM32CubeCLT_1.22.0/Make/bin;C:/ST/STM32CubeCLT_1.22.0/GNU-tools-for-STM32/bin;${env:PATH}"
+    }
+  },
   "tasks": [
     {
-      "label": "Build Debug DLL",
+      "label": "Build (aktivni konfigurace)",
+      "type": "shell",
+      "command": "make -j8 -C ${command:cpptools.activeConfigName} all",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Clean (aktivni konfigurace)",
+      "type": "shell",
+      "command": "make -C ${command:cpptools.activeConfigName} clean",
+      "problemMatcher": []
+    },
+    {
+      "label": "Memory Analyzer (aktivni konfigurace)",
+      "type": "shell",
+      "command": "python Tools/map_analyzer.py ${command:cpptools.activeConfigName}/DC5F008X.map --top 10 --min 32",
+      "problemMatcher": []
+    },
+    {
+      "label": "Memory Analyzer - top 50 symbolu (aktivni konfigurace)",
+      "type": "shell",
+      "command": "python Tools/map_analyzer.py ${command:cpptools.activeConfigName}/DC5F008X.map --flat --top 50",
+      "problemMatcher": []
+    },
+    {
+      "label": "Build Debug_DLL",
       "type": "shell",
       "command": "make -j8 -C Debug_DLL all",
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      },
+      "group": "build",
       "problemMatcher": ["$gcc"]
     },
     {
-      "label": "Clean Debug DLL",
+      "label": "Build Debug_DSL",
       "type": "shell",
-      "command": "make -C Debug_DLL clean",
+      "command": "make -j8 -C Debug_DSL all",
+      "group": "build",
       "problemMatcher": ["$gcc"]
     },
     {
-      "label": "Build Release DLL",
+      "label": "Build Debug_DWL",
+      "type": "shell",
+      "command": "make -j8 -C Debug_DWL all",
+      "group": "build",
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Build Debug_SPL",
+      "type": "shell",
+      "command": "make -j8 -C Debug_SPL all",
+      "group": "build",
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Build Release_DLL",
       "type": "shell",
       "command": "make -j8 -C Release_DLL all",
-      "group": {
-        "kind": "build"
-      },
+      "group": "build",
       "problemMatcher": ["$gcc"]
     },
     {
-      "label": "Clean Release DLL",
+      "label": "Build Release_DSL",
       "type": "shell",
-      "command": "make -C Release_DLL clean",
+      "command": "make -j8 -C Release_DSL all",
+      "group": "build",
       "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Build Release_DWL",
+      "type": "shell",
+      "command": "make -j8 -C Release_DWL all",
+      "group": "build",
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Build Release_SPL",
+      "type": "shell",
+      "command": "make -j8 -C Release_SPL all",
+      "group": "build",
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Build All",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "Build Debug_DLL",
+        "Build Debug_DSL",
+        "Build Debug_DWL",
+        "Build Debug_SPL",
+        "Build Release_DLL",
+        "Build Release_DSL",
+        "Build Release_DWL",
+        "Build Release_SPL"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Clean All",
+      "type": "shell",
+      "command": "foreach ($d in 'Debug_DLL','Debug_DSL','Debug_DWL','Debug_SPL','Release_DLL','Release_DSL','Release_DWL','Release_SPL') { make -C $d clean }",
+      "problemMatcher": []
     }
   ]
 }

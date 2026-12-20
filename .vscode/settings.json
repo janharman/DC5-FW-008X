@@ -1,0 +1,7 @@
+{
+    // Pro tento projekt používáme cpptools IntelliSense (c_cpp_properties.json),
+    // clangd nemá compile_commands.json a nefungoval by správně.
+    "C_Cpp.intelliSenseEngine": "default",
+    "C_Cpp.dimInactiveRegions": true,
+    "clangd.enable": false
+}

@@ -7,6 +7,7 @@
 
 #include "stm32h5xx.h"
 #include "dc5_Boot_Glob.h"
+#include "dc5_Globals.h"
 //#include "dc4_RdmDef.h"
 
 
@@ -147,7 +148,11 @@ void bl_initPins(void)
 //-------------------------------------------------------------------------------------
 	RCC->AHB2ENR |= RCC_AHB2ENR_GPIOBEN;
 
-	GPIOB->ODR = 0xA3;
+#ifdef HARDWARE_TYPE__DC7
+    GPIOB->ODR = 0xA0;
+#else
+    GPIOB->ODR = 0xA3;
+#endif	
 	GPIOB->MODER = 	GPIO_MODER_MODE0_0 |	// OUTPUT in bootloader -> Alternate Fnc - TIM3_CH3 = PWM_OUT_DIM2	WARM
 					GPIO_MODER_MODE1_0 |	// OUTPUT in bootloader -> Alternate Fnc - TIM3_CH4 = PWM_OUT_DIM1	COOL
 					GPIO_MODER_MODE2_1 |	// Alternate Fnc - TIM2_CH1 = PWM_OUT_DIM5

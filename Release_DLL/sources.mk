@@ -25,7 +25,7 @@ C_DEPS :=
 SUBDIRS := \
 Src/Bootloader \
 Src \
-Src/DLL \
 Src/DWL \
+Src/DLL \
 Startup \
 

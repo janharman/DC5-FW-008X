@@ -1,5 +1,5 @@
 /*
- * dc4_LightCtrl.c
+ * dc5_LightCtrl.c
  *
  *  Created on: 16. 2. 2019
  *      Author: Ján Harman
@@ -19,8 +19,8 @@
 float 				DimmerChr35[NUM_OF_DIMMERS];
 float				DimmerDif60[NUM_OF_DIMMERS];
 float				DimmerCalib[NUM_OF_DIMMERS];		// Calibration data according to temperature and chromacity
-float 				DimmerPwm[NUM_OF_DIMMERS] = {0};
-float 				DimmerOut[NUM_OF_DIMMERS];
+float 				DimmerPwm[NUM_OF_PWM_CHANNELS] = {0};
+float 				DimmerOut[NUM_OF_PWM_CHANNELS];
 float				RGBW_other_channels[NUM_OF_DIMMERS];
 float				PowerDownWats;
 unsigned int		LastCalculationForCCT;
@@ -33,16 +33,17 @@ unsigned int worklight_activated;
 
 #if (NUM_OF_PWM_CHANNELS == 6)
 volatile uint32_t * const PWMCCR[NUM_OF_PWM_CHANNELS] = {
-		&TIM2->CCR4,
-		&TIM2->CCR3,
-		&TIM2->CCR2,
-		&TIM2->CCR1,
-		&TIM3->CCR3,
-		&TIM3->CCR4
+		&TIM2->CCR3,	// RED
+		&TIM2->CCR4,	// GREEN
+		&TIM2->CCR2,	// BLUE
+		&TIM2->CCR1,	// AMBER
+		&TIM3->CCR4,	// DEEP RED
+		&TIM3->CCR3		// ROYAL BLUE
 };
 
 const float 			RGBW_maximum_power[NUM_OF_PWM_CHANNELS] = {100.0, 135.0, 135.0, 135.0, 135.0, 135.0};
-const int 				RGBW_minimum_visible_light[NUM_OF_PWM_CHANNELS] = {80, 120, 120, 110, 110, 110};
+const int 				RGBW_minimum_visible_light[NUM_OF_PWM_CHANNELS] = {1280, 1920, 1920, 1760, 1760, 1760};	// scale 1000000
+const int 				RGBW_minimum_visible_light_20k[NUM_OF_PWM_CHANNELS] = {256, 384, 384, 352, 352, 352};	// scale 200000
 #endif
 
 #if (NUM_OF_PWM_CHANNELS == 4)
@@ -53,19 +54,51 @@ volatile uint32_t * const PWMCCR[NUM_OF_PWM_CHANNELS] = {
 		&TIM2->CCR1
 };
 const float 			RGBW_maximum_power[NUM_OF_PWM_CHANNELS] = {100.0, 135.0, 135.0, 135.0};
-const int 				RGBW_minimum_visible_light[NUM_OF_PWM_CHANNELS] = {80, 120, 120, 110};
+const int 				RGBW_minimum_visible_light[NUM_OF_PWM_CHANNELS] = {1280, 1920, 1920, 1760};	// scale 1000000
+const int 				RGBW_minimum_visible_light_20k[NUM_OF_PWM_CHANNELS] = {256, 384, 384, 352};	// scale 200000
 #endif
+
+unsigned int			OutputAt20kHz;
+const int *				RGBW_minimum_active = RGBW_minimum_visible_light;
 
 #define TOTAL_MAX_SHARED_POWER		150.0
 #define POWER_255_2					(255U*255U)
 #define POWER_255_4					(255U*255U*255U*255U)
 
 /* ----------------------------------------------
- * 500 Hz PWM Frequency = 2 ms pwm period
- * max PWM counter is 64000
+ * TIM2: @ 500 Hz PWM Frequency = 2 ms pwm period
+ * max PWM counter is 500000
+ * 250MHz / 500000 = 500 Hz
+ * 
+ * TIM2: @ 20000 Hz PWM Frequency = 50 us pwm period
+ * max PWM counter is 200000 at DITHER mode
+ * 250MHz / 200000 = 1250 Hz x 16 (DITHER mode) = 20000 Hz
+ * or
+ * 250MHz / 20000 = 12500 x 16 (DITHER mode) = 200000
  *
- *
- *
+ * -----------------------------------------------
+ * TIM3: @ 4000 Hz PWM Frequency = 250 us pwm period
+ * max PWM counter is 1000000 at DITHER mode
+ * 250MHz / 1000000 = 250 Hz x 16 (DITHER mode) = 4000 Hz
+ * or
+ * 250MHz / 4000 = 62500 x 16 (DITHER mode) = 1000000
+ * 
+ * TIM3: @ 20000 Hz PWM Frequency = 50 us pwm period
+ * max PWM counter is 200000 at DITHER mode
+ * 250MHz / 200000 = 1250 Hz x 16 (DITHER mode) = 20000 Hz
+ * or
+ * 250MHz / 20000 = 12500 x 16 (DITHER mode) = 200000
+ * -----------------------------------------------
+ * 
+ * TIM2:
+ * TIM2_CH1: AMBER
+ * TIM2_CH2: BLUE
+ * TIM2_CH3: RED
+ * TIM2_CH4: GREEN
+ * 
+ * TIM3:
+ * TIM3_CH3: ROYAL BLUE
+ * TIM3_CH4: DEEP RED
  */
 
 /* ----------------------------------------------
@@ -75,14 +108,13 @@ const int 				RGBW_minimum_visible_light[NUM_OF_PWM_CHANNELS] = {80, 120, 120, 1
  *
  ************************************************/
 
-int							PwmIntOut[4] = {0};
-#define 					PWM_MINIMUM_VISIBLE_LIGHT		120
+int							PwmIntOut[NUM_OF_PWM_CHANNELS] = {0};
 
 void TIM2_IRQHandler(void)
 {
 	TIM2->SR = 0;
 
-	const int * minimum = RGBW_minimum_visible_light;
+	const int * minimum = RGBW_minimum_active;
 	float * out = DimmerOut;
 	int * poi = PwmIntOut;
 	int poi8;
@@ -93,9 +125,9 @@ void TIM2_IRQHandler(void)
 	if (delay--) return;
 	delay = 3;
 
-	for (int i=0; i<4; i++)
+	for (int i=0; i<NUM_OF_PWM_CHANNELS; i++)
 	{
-		x = *out * (PWM_MAXIMUM_PERIOD_VALUE - *minimum);
+		x = *out * (PWM_Total_Period - *minimum);
 		if (*out)
 		{
 			x += *minimum;
@@ -114,7 +146,11 @@ void TIM2_IRQHandler(void)
 			else
 				*poi += dif / 16;
 		}
-		**ccr = *poi >> 8;
+		unsigned int v = *poi >> 8;
+		// TIM3 (dither format) bere duty scale primo v obou rezimech;
+		// TIM2 na 500 Hz bezi nativne s 500000 tiky -> duty/2
+		if (i < 4 && !OutputAt20kHz)	v >>= 1;	// TIM2: 1000000 -> 500000
+		**ccr = v;
 //		DebugDataOnDisplay[i] = **ccr;
 		poi++;
 		ccr++;
@@ -151,7 +187,7 @@ float _power_sharing(float * ind, float * oud)
 	float k;
 
 	float totalPw = 0;
-	for (int i=0;i<NUM_OF_DIMMERS;i++)
+	for (int i=0;i<NUM_OF_PWM_CHANNELS;i++)
 		totalPw += *input++ * *maxPw++;
 
 	float recT = 1;
@@ -161,12 +197,15 @@ float _power_sharing(float * ind, float * oud)
 		recT = maxSharedPower / totalPw;
 
 	unsigned int * out_pc = CWGR_Output_PWM_for_PC;
-	for (int i=0;i<NUM_OF_DIMMERS;i++)
+	for (int i=0;i<NUM_OF_PWM_CHANNELS;i++)
 	{
 		k = *ind++ * recT;
 		*oud++ = k;
-		*disp++ = k * 10000.0;
-		*out_pc++ = k * 1000000;
+		if (i < NUM_OF_DIMMERS)			// display and RDM arrays have only 4 items
+		{
+			*disp++ = k * 10000.0;
+			*out_pc++ = k * 1000000;
+		}
 	}
 
 	OutputPowerAfterSharing = (totalPw * 10) * recT;
@@ -390,13 +429,66 @@ void _process_service__DMX_Source(void)
 
 }
 
+void _process_service__Intensity_Normalize(unsigned int intensity)
+{
+    unsigned int ui;
+    for (int i = 0; i < NUM_OF_PWM_CHANNELS; i++)
+    {
+        ui = RGBWI_htp_value[i] * intensity;      // x * I, max 65025
+        DimmerPwm[i] = (float)(ui * ui) / (float)POWER_255_4;  // (x*I)²/255⁴
+    }
+}
+
 /* 10 ms */
+
+void SetupTimerForPwm(void)
+{
+	OutputAt20kHz = UnitSettings.Output20kHz;
+	TIM2->CR1 = 0;
+	TIM3->CR1 = TIM_CR1_DITHEN;		// stop, dithering zustava (lze menit jen pri CEN=0)
+	for (int i=0; i<NUM_OF_PWM_CHANNELS; i++)
+	{
+		*PWMCCR[i] = 0;		// strida 0
+		PwmIntOut[i] = 0;
+	}
+	TIM2->CNT = 0;
+	TIM3->CNT = 0;
+	if (OutputAt20kHz)
+	{
+		PWM_Total_Period = PWM_MAXIMUM_PERIOD_VALUE_20kHz;	// 200000 = dither scale (12500 tiku x 16)
+		RGBW_minimum_active = RGBW_minimum_visible_light_20k;
+		TIM2->ARR = PWM_ARR_DITHER_20kHz;	// perioda 12500 tiku (dither format: integer<<4)
+		TIM3->ARR = PWM_ARR_DITHER_20kHz;	// perioda 12500 tiku (dither format: integer<<4)
+	}
+	else
+	{
+		PWM_Total_Period = PWM_MAXIMUM_PERIOD_VALUE;		// 1000000 = TIM3 dither scale (62500 tiku x 16)
+		RGBW_minimum_active = RGBW_minimum_visible_light;
+		TIM2->ARR = PWM_TIM2_PERIOD_COUNTS - 1;	// perioda 500000 tiku nativne (CCR = duty/2)
+		TIM3->ARR = PWM_TIM3_ARR_DITHER_4kHz;	// perioda 62500 tiku (dither format: integer<<4)
+	}
+	TIM2->PSC = 0;							// 250MHz/500000 -> 500 Hz, 250MHz/12500 -> 20 kHz
+	TIM3->PSC = 0;							// 250MHz/62500 -> 4 kHz, 250MHz/12500 -> 20 kHz
+	TIM2->EGR = TIM_EGR_UG;			// propsani PSC/ARR (preload) pred startem
+	TIM3->EGR = TIM_EGR_UG;
+	TIM2->SR = 0;
+	if (OutputAt20kHz)
+		TIM2->CR1 = TIM_CR1_CEN + TIM_CR1_ARPE + TIM_CR1_DITHEN;	// start timer (20 kHz with dithering)
+	else
+		TIM2->CR1 = TIM_CR1_CEN + TIM_CR1_ARPE;						// start timer (500 Hz native)
+	TIM3->CR1 = TIM_CR1_CEN + TIM_CR1_ARPE + TIM_CR1_DITHEN;	// start timer
+}
 
 void Light_Control(void)
 {
+	if (OutputAt20kHz != UnitSettings.Output20kHz) SetupTimerForPwm();
+
 	if (UnitSettings.CtrlMode == CTRL_MODE__7CH_SVC)	// Service Control Red Green Blue Amber PhotoRed RoyalBlue [RGBAPY]
 	{
-		_process_service__DMX_Source();
+			_process_service__DMX_Source();								// dmx --> HTP --> RGBWI_htp_value
+			_process_service__Intensity_Normalize(RGBWI_htp_value[6]);	// RGBWI_htp_value --> DimmerPwm
+			Process_TemperaturePowerDown();
+			Process_PowerSharingCalc();									// DimmerPwm --> DimmerOut
 	}
 	else
 	if (!CALIBRATION_PROCESS)

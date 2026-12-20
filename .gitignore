@@ -12,3 +12,6 @@ Drivers/
 *.map
 *.list
 !objects.list
+memory-usage.txt
+Release_*/
+Debug_*/

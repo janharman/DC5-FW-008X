@@ -70,7 +70,6 @@ int					Strobo_ActiveCtc;
 #define						USE_LINEAR_DMX_INTENSITY
 int							PwmIntOut[4] = {0};
 float						PwmIntOut20k[4] = {0};
-#define 					PWM_MINIMUM_VISIBLE_LIGHT		120
 #define						DMX_INTENSITY_MINIMUM			25
 #define						DMX_INTENSITY_MAX				(255.0 + DMX_INTENSITY_MINIMUM)
 #define						DMX_INTENSITY_SQUARE_MAX		(DMX_INTENSITY_MAX * DMX_INTENSITY_MAX)

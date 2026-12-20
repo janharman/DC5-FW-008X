@@ -343,8 +343,8 @@ void _on_Screen_Enter(void)
 		{
 			if (!ServiceModeActive)
 			{
-				if (UnitSettings.CtrlMode >= (NUM_OF_CTRL_MODES-1))
-					UnitSettings.CtrlMode = 0;
+				if (UnitSettings.CtrlMode >= CTRL_MODE__7CH_SVC)
+					UnitSettings.CtrlMode = CTRL_MODE__5CH;
 			}
 		}
 	}

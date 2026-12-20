@@ -69,6 +69,7 @@ typedef struct
 #define BEA_INC_ITEM_OR_ROLL			0x02000000		// LSB = max number
 #define BEA_DISPLAY_SCR_ON_COND			0x03000000
 #define BEA_ON_OFF_VARIABLE_OFF_OTH		0x04000000		// off variable [on index] if main variable is off
+#define BEA_INC_ITEM_OR_ROLL_SVC		0x05000000		// LSB = max number. If not in service, max number is -1
 
 typedef struct
 {
@@ -117,6 +118,7 @@ typedef struct
 #define DIT_FAN_MODE			21
 #define DIT_CHAR_IF_VAR			22
 #define DIT_CHROMACITY_BAR		23
+#define DIT_CTRL_MODE			25
 
 #define DIT_SKIP_ITEMS_IF_ZERO	50
 #define DIT_SKIP_ITEMS_IF_ONE	51

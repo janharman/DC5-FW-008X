@@ -1,0 +1,1 @@
+Toto je projekt DC5F007X který jsem začal dělat na VSCode (kvůli Copilotu).

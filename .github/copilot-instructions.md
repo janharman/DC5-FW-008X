@@ -32,3 +32,14 @@ The user communicates in Czech — respond in Czech and use informal address (ty
 - Globals are declared in `Inc/dc5_Globals.h` / defined in `Src/dc5_Globals.c`.
 - Tabs for indentation, K&R-ish braces on their own line for functions (match surrounding code).
 - Commit flow: `togit.bat "message"` (git add . + commit + push to remote `harman`, branch `master`).
+
+## Project DLL - HW version HARDWARE_VERSION_DC7H00A (HARDWARE_TYPE__DC7)
+
+- Colors are signed by 1 character (R: Red, G: Green, B: Blue, A: Amber, D: PhotoRed, Y: RoyalBlue)
+- Other abbreviations: I: Intensity, S: Strobe
+- 6 Color Channels (PWM outputs): Red, Green, Blue, Amber, PhotoRed, RoyalBlue
+- Control modes: 5CH (RGBAI), 6CH (RGBAIS), 7CH Service (RGBADYI)
+- The last mode 7CH Service (RGBADYI) is possible only if ServiceModeActive is 1.
+- 7CH Service (RGBADYI) is raw control, without calibration, but with power sharing management.
+- First 4 channels (RGBA) are 32-bit PWM, base frequency is 500 Hz and enhanced frequency is 20 kHz.
+- Last 2 color channels (DY) are 20-bit PWM in dithering mode TIM3. Base frequency is 4000 Hz.

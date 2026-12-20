@@ -117,7 +117,8 @@ const TDisplayItemStruct DisplayFixedBackgroundItems[DISP_IDX_BKGD_LAST_EMPTY_PO
 //--------------------------------------------------------------------------------------------
 // 10 SERVICE - ADVANCED SETUP						x		y		w 		h
 //--------------------------------------------------------------------------------------------
-	{DIT_MENU_ITEM_N,	"CTRL Mode",				0,		4,		9,		0		},
+	{DIT_MENU_ITEM_N,	"CTRL Mode",				0,		2,		9,		0		},
+	{DIT_MENU_ITEM_N,	"Output 20 kHz",			0,		4,		13,		0		},
 #ifdef FAN_MENU_IS_INCLUDED
 	{DIT_MENU_ITEM_N,	"Fan Mod",					0,		6,		7,		0		},
 #endif
@@ -300,7 +301,8 @@ const TDisplayItemStruct DisplayRefreshItems[DISP_REFRESH_ITEM_NR] =
 //	10	ADVANCED SETUP										x		y		w		h
 //-----------------------------------------------------------------------------------------------------------
 	{DIT_INVERSE_MENU,		&EditableItemValue,				__SVC_ADVANCED_MENU_ITEMS,	DISP_IDX_BKGD_10_SVC_ADVANCED_SET,	0,		0		},
-	{DIT_CTRL_MODE,			&UnitSettings.CtrlMode,			78,		4,		5,		2		},
+	{DIT_CTRL_MODE,			&UnitSettings.CtrlMode,			78,		2,		5,		2		},
+	{DIT_ICON_16_X_16_I,	&UnitSettings.Output20kHz,		112,	4,		ICON_CLR_BOX,		ICON_CHK_BOX		},
 #ifdef FAN_MENU_IS_INCLUDED
 	{DIT_FAN_MODE,			&UnitSettings.FanMode,			78,		6,		5,		2		},
 	{DIT_SMALL_NUMBER,		&Display_fan_output,			60,		7,		3,		0		},
@@ -368,18 +370,20 @@ const TDisplayItemStruct DisplayRefreshItems[DISP_REFRESH_ITEM_NR] =
 //	17	SERVICE DATA - 7 Ch Mode	* Origin				x		y		w		h
 //-----------------------------------------------------------------------------------------------------------
 //	{DIT_P_SM_CHAR,			&SvcDataTxt,					0,		1,		1,		0		},
-//	{DIT_SMALL_NUMBER,		&DispChannelValue[0],			8,		1,		5,		0		},
-//	{DIT_SMALL_NUMBER,		&DispChannelValue[1],			38,		1,		5,		0		},
-//	{DIT_SMALL_NUMBER,		&DispChannelValue[2],			68,		1,		5,		0		},
-//	{DIT_SMALL_NUMBER,		&DispChannelValue[3],			98,		1,		5,		0		},
+	{DIT_SMALL_NUMBER,		&RGBWI_htp_value[0],			8,		2,		3,		0		},
+	{DIT_SMALL_NUMBER,		&RGBWI_htp_value[1],			8,		3,		3,		0		},
+	{DIT_SMALL_NUMBER,		&RGBWI_htp_value[2],			8,		4,		3,		0		},
+	{DIT_SMALL_NUMBER,		&RGBWI_htp_value[3],			8,		5,		3,		0		},
+	{DIT_SMALL_NUMBER,		&RGBWI_htp_value[4],			8,		6,		3,		0		},
+	{DIT_SMALL_NUMBER,		&RGBWI_htp_value[5],			8,		7,		3,		0		},
 //	{DIT_SMALL_NUMBER,		&Disp_RGBW_Normal_Sq[0],		8,		2,		5,		0		},
 //	{DIT_SMALL_NUMBER,		&Disp_RGBW_Normal_Sq[1],		38,		2,		5,		0		},
 //	{DIT_SMALL_NUMBER,		&Disp_RGBW_Normal_Sq[2],		68,		2,		5,		0		},
 //	{DIT_SMALL_NUMBER,		&Disp_RGBW_Normal_Sq[3],		98,		2,		5,		0		},
-	{DIT_SMALL_NUMBER,		&Disp_RGBW_color_booster[0],	8,		3,		5,		0		},
-	{DIT_SMALL_NUMBER,		&Disp_RGBW_color_booster[1],	38,		3,		5,		0		},
-	{DIT_SMALL_NUMBER,		&Disp_RGBW_color_booster[2],	68,		3,		5,		0		},
-	{DIT_SMALL_NUMBER,		&Disp_RGBW_color_booster[3],	98,		3,		5,		0		},
+	//{DIT_SMALL_NUMBER,		&Disp_RGBW_color_booster[0],	8,		3,		5,		0		},
+	//{DIT_SMALL_NUMBER,		&Disp_RGBW_color_booster[1],	38,		3,		5,		0		},
+	//{DIT_SMALL_NUMBER,		&Disp_RGBW_color_booster[2],	68,		3,		5,		0		},
+	//{DIT_SMALL_NUMBER,		&Disp_RGBW_color_booster[3],	98,		3,		5,		0		},
 //	{DIT_SMALL_NUMBER,		&DispChannelOutput[0],			8,		4,		5,		0		},
 //	{DIT_SMALL_NUMBER,		&DispChannelOutput[1],			38,		4,		5,		0		},
 //	{DIT_SMALL_NUMBER,		&DispChannelOutput[2],			68,		4,		5,		0		},
@@ -434,6 +438,7 @@ const TButtonEnterAction ButtonEnterAction[NUM_OF_BUTTON_ENTER_ACTIONS] =
 		{BEA_DISPLAY_SCREEN,							(void*)DISP_NR_MANUAL_LEVELS},
 // 08 SERVICE ADVANCED SETUP (10)
 		{BEA_INC_ITEM_OR_ROLL_SVC+NUM_OF_CTRL_MODES,	&UnitSettings.CtrlMode},		// If not in service, max num is -1
+		{BEA_ON_OFF_VARIABLE,							&UnitSettings.Output20kHz},
 		{BEA_INC_ITEM_OR_ROLL+NUM_OF_FAN_MODES,			&UnitSettings.FanMode},			// ignored if FAN menu is not included
 };
 
@@ -479,7 +484,7 @@ const TDisplayButtonsFnc		DisplayButtonsFunc[DISP_MAX_SCREEN_NR+1] =
 	/* Type     */	BTN_ESC_CHANGE_DISPLAY | BTN_DN_CHANGE_VARIABLE | BTN_UP_CHANGE_VARIABLE | BTN_ENT_SAVE_AND_DISPLAY,
 	/* Escape	*/	DISP_NR_MAIN_SCREEN,
 	/* Down		*/	1,
-	/* Up		*/	512,
+	/* Up		*/	512-MAX_USED_DMX_CHANNELS+1,
 	/* Enter	*/	DISP_NR_MAIN_SCREEN
 	},
 	// 03 MAIN MENU

@@ -285,8 +285,8 @@ void Evaluate_Buttons_Actions(void)
 
 	if ((Buttons_Down == (BUTTON_ESCAPE | BUTTON_UP)) && (Actual_Screen_Number == DISP_NR_LOGO))
 		ServiceModeActive = 1;
-//	#ifdef DEBUG_MODE
-//	ServiceModeActive = 1;
-//	#endif
+#ifdef DEBUG_MODE
+	ServiceModeActive = 1;
+#endif
 }
 

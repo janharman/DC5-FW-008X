@@ -17,49 +17,54 @@
 
 #define HARDWARE_ID_DC5					0x0DC50000
 
-//#define HARDWARE_VERSION_H00A
-//#define HARDWARE_VERSION_H01A				// OLED Display SSD1306
-//#define HARDWARE_VERSION_H01B				// OLED Display SH1106
-//#define HARDWARE_VERSION_H01C				// OLED Display SSD1306 s predelanym HW pin BS0 na GND
-//#define HARDWARE_VERSION_H02A				// OLED Display SSD1306
-#define HARDWARE_VERSION_DC7H00A			// DC7
+//#define HARDWARE_VERSION_DC5_H00A
+//#define HARDWARE_VERSION_DC5_H01A				// OLED Display SSD1306
+//#define HARDWARE_VERSION_DC5_H01B				// OLED Display SH1106
+//#define HARDWARE_VERSION_DC5_H01C				// OLED Display SSD1306 s predelanym HW pin BS0 na GND
+//#define HARDWARE_VERSION_DC5_H02A				// OLED Display SSD1306
+#define HARDWARE_VERSION_DC7_H00A			// DC7
 
-#ifdef  HARDWARE_VERSION_DC7H00A
+#ifdef  HARDWARE_VERSION_DC7_H00A
 #define DISPLAY_CTRL_4WIRE_SPI
 #define DC5_HW_VERSION					"H700A"
 #define DC5_HW_VERSION_HEX				0x700A
 #define DISPLAY_CONTROLLER_SSD1306
 #define HARDWARE_TYPE__DC7
 #endif
-#ifdef  HARDWARE_VERSION_H02A
+#ifdef  HARDWARE_VERSION_DC5_H02A
 #define DISPLAY_CTRL_4WIRE_SPI
 #define DC5_HW_VERSION					"H502A"
 #define DC5_HW_VERSION_HEX				0x502A
 #define DISPLAY_CONTROLLER_SSD1306
+#define HARDWARE_TYPE__DC5
 #endif
-#ifdef  HARDWARE_VERSION_H01C
+#ifdef  HARDWARE_VERSION_DC5_H01C
 #define DISPLAY_CTRL_4WIRE_SPI
 #define DC5_HW_VERSION					"H501C"
 #define DC5_HW_VERSION_HEX				0x501C
 #define DISPLAY_CONTROLLER_SSD1306
+#define HARDWARE_TYPE__DC5
 #endif
-#ifdef  HARDWARE_VERSION_H01B
+#ifdef  HARDWARE_VERSION_DC5_H01B
 #define DISPLAY_CTRL_4WIRE_SPI
 #define DC5_HW_VERSION					"H501B"
 #define DC5_HW_VERSION_HEX				0x501B
 #define DISPLAY_CONTROLLER_SH1106
+#define HARDWARE_TYPE__DC5
 #endif
-#ifdef  HARDWARE_VERSION_H01A
+#ifdef  HARDWARE_VERSION_DC5_H01A
 #define DISPLAY_CTRL_3WIRE_SPI
 #define DC5_HW_VERSION					"H501A"
 #define DC5_HW_VERSION_HEX				0x501A
 #define DISPLAY_CONTROLLER_SSD1306
+#define HARDWARE_TYPE__DC5
 #endif
-#ifdef  HARDWARE_VERSION_H00A
+#ifdef  HARDWARE_VERSION_DC5_H00A
 #define DISPLAY_CTRL_3WIRE_SPI
 #define DC5_HW_VERSION					"H500A"
 #define DC5_HW_VERSION_HEX				0x500A
 #define DISPLAY_CONTROLLER_SSD1306
+#define HARDWARE_TYPE__DC5
 #endif
 
 // ************ Common defines for all compilations *************
@@ -143,12 +148,19 @@
 #define LED_DEBUG_D7_OFF			(GPIOH->BSRR = GPIO_BSRR_BS12)
 #define LED_DEBUG_D7_TGL			(GPIOH->ODR ^= GPIO_ODR_OD1)
 #endif
-//#define SET_PWM_DUTY_FOR_DIM1(x)		TIM3->CCR4 = x
-//#define SET_PWM_DUTY_FOR_DIM2(x)		TIM3->CCR3 = x
-//#define SET_PWM_DUTY_FOR_DIM3(x)		TIM3->CCR2 = x
-//#define SET_PWM_DUTY_FOR_DIM4(x)		TIM3->CCR1 = x
-#define PWM_MAXIMUM_PERIOD_VALUE		64000
-#define PWM_MAXIMUM_PERIOD_VALUE_20kHz	12000
+#ifdef HARDWARE_TYPE__DC7
+// Duty scale 1000000 = TIM3 4kHz dither resolution (62500 integer counts x 16 dither sub-steps, ~20bit)
+// TIM2 (32bit) runs native at 500 Hz: 500000 counts -> CCR = duty/2
+#define PWM_MAXIMUM_PERIOD_VALUE		1000000
+#define PWM_TIM2_PERIOD_COUNTS			500000			// TIM2: 250MHz/500000 = 500 Hz (native, no dithering)
+#define PWM_TIM3_ARR_DITHER_4kHz		((62500 - 1) << 4)	// TIM3: 250MHz/62500 = 4 kHz, dither format
+// 20kHz mode: both timers with hardware dithering: 12500 integer counts x 16 = 200000 effective levels
+#define PWM_MAXIMUM_PERIOD_VALUE_20kHz	200000
+#define PWM_ARR_DITHER_20kHz			((12500 - 1) << 4)	// 250MHz/12500 = 20 kHz, dither format
+#else
+#define PWM_MAXIMUM_PERIOD_VALUE		62500			// TIM3: 250MHz/2/62500 = 2 kHz (DC5)
+#define PWM_MAXIMUM_PERIOD_VALUE_20kHz	12500			// 250MHz/12500 = 20 kHz
+#endif
 #define REC_DMX_BUFFER_SIZE	513
 #define MAX_SETUPABLE_DMX_ADDRESS		511
 
@@ -273,7 +285,7 @@ typedef struct
 	unsigned int	CCT;					// 	-	-	1
 	unsigned int	FadeTimeLvl;			// 	1	-	-
 	unsigned int	MinimumCalibration;		//	1	-	-
-	unsigned int	Output20kHz;			//	-	1	-	// zatim jen DSL kvuli studiu
+	unsigned int	Output20kHz;			//	-	1	-	// DSL + DLL (DC7)
 }	TUnitSettings;
 
 // FLASH STRUCTURES
